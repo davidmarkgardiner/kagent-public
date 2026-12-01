@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Entra Agent ID | Pilot walkthrough</title>
+<style>
+:root{color-scheme:light;--paper:#faf9f5;--white:#fff;--ink:#20231f;--muted:#525d56;--line:#d9ddd3;--blue:#245b71;--blue-pale:#e8f1f3;--green:#365d3a;--green-pale:#edf3e9;--orange:#86441e;--orange-pale:#fbf0e5;--navy:#172e33}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main,.mast-inner{width:min(1152px,100% - 64px);margin:auto}.mast{background:var(--navy);color:#f1f6f1}.mast-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}.mast strong{white-space:nowrap}.mast nav{display:flex;gap:8px 20px;flex-wrap:wrap}.mast a{color:#dbe9e4;text-decoration:none;font-size:.87rem}.mast a:hover{text-decoration:underline}header{padding:43px 0 17px}.eyebrow,.badge,.verb,.label{font:700 .74rem/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}.eyebrow{color:var(--orange);margin:0 0 10px}h1,h2{font:normal clamp(2rem,4vw,3.15rem)/1.08 Georgia,serif;letter-spacing:-.035em;margin:0 0 14px}h1{font-size:clamp(2.5rem,6.3vw,5rem);max-width:14ch}.lede{font-size:clamp(1.03rem,2vw,1.25rem);max-width:65ch;color:var(--muted);margin:0}.evidence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}.evidence article{padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--white)}.evidence p{margin:6px 0 0;font-size:.92rem}.badge{display:inline-block;padding:4px 7px;border-radius:4px;color:var(--blue);background:var(--blue-pale)}.green{color:var(--green);background:var(--green-pale)}.amber{color:var(--orange);background:var(--orange-pale)}section{margin:52px 0}#map{margin-top:12px}.intro{max-width:76ch;color:var(--muted);margin:0 0 18px}h3{font-size:1.08rem;line-height:1.25;margin:0 0 9px}p{margin:.55rem 0}a{color:var(--blue)}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ad5b26;outline-offset:3px}button,select{font:inherit;color:inherit}button{cursor:pointer}.diagram{margin:0;border:1px solid var(--line);background:var(--white);border-radius:16px;padding:16px 18px}.diagram svg{display:block;width:100%;height:auto;font-family:system-ui,sans-serif}.diagram .setup{fill:var(--blue-pale);stroke:#a7c2ca}.diagram .run{fill:var(--green-pale);stroke:#aac1a9}.diagram .arrow{fill:none;stroke:#52726c;stroke-width:2}.diagram text{fill:var(--ink);text-anchor:middle;font-weight:650}.diagram .lane{font-size:14px;letter-spacing:1px;text-anchor:start;fill:var(--blue)}.diagram .join{fill:var(--muted);text-anchor:start;font-size:12px;font-weight:450}.diagram figcaption{font-size:.9rem;color:var(--muted);padding:6px 4px 2px}.diagram-mobile{display:none}.panel,.card{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:18px;min-width:0}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 13px}.controls button,.action{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--white);font-weight:650}.controls button[aria-pressed=true],.action{background:var(--navy);color:white;border-color:var(--navy)}.verb{display:inline-block;border-radius:4px;padding:4px 7px;margin-right:5px;background:var(--blue-pale);color:var(--blue);min-width:3.9em;text-align:center}.verb.post{background:var(--orange-pale);color:var(--orange)}.split,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}.spread{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.inner{background:#f4f5f1;border-radius:8px;padding:13px;min-width:0}.inner h4{margin:0 0 8px}.label{color:var(--muted)}dl{margin:0}dt{font-weight:700;margin-top:7px}dd{margin:0 0 5px;color:var(--muted)}code{font:.9em ui-monospace,Menlo,monospace;background:#eef0eb;border-radius:3px;padding:1px 4px;overflow-wrap:anywhere}.note{border-left:3px solid var(--orange);background:var(--orange-pale);padding:10px 13px;border-radius:0 8px 8px 0;margin:12px 0 0}.funnel{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;counter-reset:steps}.funnel li{font-size:.85rem;background:var(--blue-pale);padding:8px;border-radius:5px}.funnel li::before{counter-increment:steps;content:counter(steps) ". ";font-weight:700}.flowstep{border-top:4px solid var(--green)}.model{min-height:135px}.model strong{font-size:1.2rem;color:var(--green)}.runner{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:15px}.runner label{font-weight:700;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:100%}select{min-width:0;width:100%;text-overflow:ellipsis;background:var(--white);border:1px solid #a8afa7;border-radius:7px;padding:7px 9px;max-width:100%}.result{background:var(--green-pale);border-radius:9px;padding:12px 14px;margin-top:13px}.result.denied{background:var(--orange-pale)}.checks{margin:0;padding-left:22px}.checks li{margin:3px 0}.checks .fail{color:var(--orange);font-weight:700}.checks .skip{color:var(--muted)}details{margin-top:10px;border:1px solid var(--line);background:var(--white);border-radius:8px;padding:10px 13px}summary{cursor:pointer;font-weight:700}ol,ul{padding-left:1.3rem}li+li{margin-top:4px}.proof{margin:0}.proof li{padding:5px 0}.refs{border-top:1px solid var(--line);padding:15px 0 32px;font-size:.9rem;color:var(--muted)}.refs a{overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(min-width:741px) and (max-width:980px){.evidence{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){main,.mast-inner{width:calc(100% - 32px)}.mast-inner{align-items:flex-start;flex-direction:column;gap:8px}.evidence,.trio{grid-template-columns:1fr}.diagram svg{display:none}.diagram-mobile{display:block}.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:535px){header{padding-top:32px}.split{grid-template-columns:1fr}section{margin:40px 0}.panel,.card{padding:13px}.runner label{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.mast,.controls,.runner{display:none}main{width:100%}section{break-inside:avoid}}
+.demo-diagram{margin-bottom:12px}.demo-diagram .demo-node{opacity:.64}.demo-diagram .active{opacity:1}.demo-diagram .active rect{stroke-width:2;stroke:var(--blue)}.demo-diagram .active .run{stroke:var(--green)}.demo-panel{border-top:4px solid var(--blue)}.command{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef0eb;padding:10px;border-radius:6px}.command code{padding:0}
+</style>
+</head>
+<body>
+<div class="mast"><div class="mast-inner"><strong>Platform engineering</strong><nav aria-label="Sections"><a href="#connect">Follow a request</a><a href="#swagger">Swagger</a><a href="#runtime">Token flow</a><a href="#permissions">Permissions</a><a href="#gateway">Gateway simulator</a><a href="#home-lab">Home-lab results</a><a href="#proof">Workplace evidence</a></nav></div></div>
+<main>
+<header>
+<p class="eyebrow">Microsoft Entra Agent ID · DEV pilot</p>
+<h1>From Blueprint to tool call</h1>
+<p class="lede">The deployment identity requests the setup. Entra issues a token for the running agent’s child identity. The gateway decides which tool that child can call.</p>
+<div class="evidence">
+<article><span class="badge green">Reported · workplace DEV</span><p>Deployment identity authenticated. The filtered Blueprint list returned HTTP 200 and zero records.</p></article>
+<article><span class="badge green">Verified · local Kubernetes</span><p>Real Entra child token and MCP call. A sibling with the same role was denied. <a href="#home-lab">See test results</a></p></article>
+<article><span class="badge">Earlier disposable AKS lab</span><p>Direct child grant and the full kagent/A2A path. Token replacement required a restart.</p></article>
+<article><span class="badge amber">Proposed · workplace runtime</span><p>Blueprint role inheritance, automatic token renewal, and one verified agent-to-MCP call.</p></article>
+</div>
+</header>
+<section id="connect" aria-labelledby="connect-title">
+<p class="eyebrow">Illustrative workplace walkthrough</p>
+<h2 id="connect-title">How does an agent get connected?</h2>
+<p class="intro">The create POST starts a request for a Blueprint and the specified Kubernetes trust. The running agent needs three additional links: a child identity, permission to the protected MCP API, and an MCP connection pointing at the gateway. Choose an example backend, then step through both sides of the agent.</p>
+<div class="runner"><label for="demo-backend">Example MCP backend<select id="demo-backend"><option value="kubernetes">Kubernetes MCP</option><option value="denodo">Denodo MCP</option></select></label></div>
+<div class="controls" id="demo-controls" aria-label="Walkthrough stages">
+<button type="button" data-demo="0" aria-pressed="true">1 · Request the Blueprint</button>
+<button type="button" data-demo="1" aria-pressed="false">2 · Wire the agent and MCP</button>
+<button type="button" data-demo="2" aria-pressed="false">3 · Call the agent</button>
+<button type="button" data-demo="3" aria-pressed="false">4 · Call the MCP tool</button>
+</div>
+<figure class="diagram demo-diagram" aria-label="The management API configures Entra. A caller UAMI reaches the agent via an inbound gateway route. The agent uses its child identity on the outbound gateway route to MCP.">
+<svg viewBox="0 0 970 176" role="img" aria-labelledby="demo-diagram-title">
+<title id="demo-diagram-title">Setup, application-to-agent and agent-to-MCP paths</title>
+<defs><marker id="demo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52726c"/></marker></defs>
+<text class="lane" x="8" y="16">SETUP</text>
+<g class="demo-node active" data-lane="0"><rect class="setup" x="8" y="26" width="210" height="40" rx="8"/><text x="113" y="51">Deployment identity</text><rect class="setup" x="253" y="26" width="200" height="40" rx="8"/><text x="353" y="51">Management API</text></g>
+<path class="arrow" d="M219 46H249" marker-end="url(#demo-arrow)"/><path class="arrow" d="M454 46H487" marker-end="url(#demo-arrow)"/>
+<g class="demo-node active" data-lane="0 1 3"><rect class="setup" x="492" y="26" width="470" height="40" rx="8"/><text x="727" y="51">Entra · Blueprint, child and API grants</text></g>
+<path class="arrow" d="M572 67V91H504V118" stroke-dasharray="4 4" marker-end="url(#demo-arrow)"/>
+<text class="lane" x="8" y="111">APPLICATION → AGENT</text><text class="lane" x="610" y="111">AGENT → MCP</text>
+<g class="demo-node" data-lane="2"><rect class="run" x="8" y="123" width="169" height="43" rx="8"/><text x="92" y="149">App UAMI</text><rect class="run" x="210" y="123" width="177" height="43" rx="8"/><text x="298" y="149">A2A route</text></g>
+<g class="demo-node" data-lane="1 2 3"><rect class="run" x="420" y="123" width="169" height="43" rx="8"/><text x="504" y="149">Agent + provider</text></g>
+<g class="demo-node" data-lane="1 3"><rect class="run" x="622" y="123" width="157" height="43" rx="8"/><text x="700" y="149">MCP route</text><rect class="run" x="812" y="123" width="150" height="43" rx="8"/><text id="demo-svg-backend" x="887" y="149">Kubernetes MCP</text></g>
+<path class="arrow" d="M178 144H207" marker-end="url(#demo-arrow)"/><path class="arrow" d="M388 144H417" marker-end="url(#demo-arrow)"/><path class="arrow" d="M590 144H619" marker-end="url(#demo-arrow)"/><path class="arrow" d="M780 144H809" marker-end="url(#demo-arrow)"/>
+</svg>
+<figcaption id="demo-caption">The deployment identity calls the management API. The workflow requests a Blueprint with Kubernetes federation.</figcaption>
+</figure>
+<div class="panel demo-panel" aria-live="polite">
+<h3 id="demo-title">Submit the request and read back the Blueprint</h3>
+<p id="demo-main">Swagger shows the create POST. The client presents a access token for the management API. The immediate result is a request ID. Check for COMPLETE, then read back the Blueprint client ID, the directory object or principal references and the exact federated trust.</p>
+<div class="split">
+<div class="inner"><h4 id="demo-left-title">Credential on this hop</h4><p id="demo-left">Management API token issued to the approved setup identity.</p></div>
+<div class="inner"><h4 id="demo-right-title">What gets connected</h4><p id="demo-right">The Blueprint’s federated credential trusts the stated OIDC issuer, ServiceAccount subject and assertion audience.</p></div>
+</div>
+<p class="note" id="demo-note">The email reports a deployment service principal. If Swagger uses a UAMI in your environment, check the token’s client identity and audience against the private contract. Swagger documents the request and can send it with the provided credential.</p>
+</div>
+<details><summary>Run the real home-lab check</summary>
+<p>From the walkthrough folder, run the verifier against a prepared disposable lab. See the <a href="local-lab/README.md">lab setup notes</a>.</p>
+<pre class="command"><code>LAB_STATE_DIR=/path/to/private-lab-state bash local-lab/verify.sh</code></pre>
+<p>Look for the real child token, fixture <code>INC-1001</code>, missing-token HTTP 401, and same-role sibling HTTP 403. The Kubernetes probe calls the fixture MCP route. The Denodo and application-to-agent examples above illustrate proposed wiring.</p>
+<p><a href="#home-lab">View the latest recorded home-lab results</a></p>
+</details>
+</section>
+<section id="map" aria-labelledby="map-title">
+<h2 id="map-title">What connects setup and runtime?</h2>
+<figure class="diagram">
+<svg viewBox="0 0 950 188" role="img" aria-labelledby="flow-title flow-desc">
+<title id="flow-title">Setup creates the directory configuration used at runtime</title>
+<desc id="flow-desc">Setup flows from deployment principal to management API to Blueprint and trust. Separate child onboarding and permission work complete the directory state. Runtime flows from Kubernetes token holder through Entra to gateway to MCP tool.</desc>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52726c"/></marker></defs>
+<text class="lane" x="5" y="17">SETUP · IDENTITY MANAGEMENT</text>
+<g id="setup-principal"><title>Operator or pipeline acts as the deployment service principal</title><rect class="setup" x="5" y="29" width="210" height="40" rx="8"/><text x="110" y="54">Deployment principal</text></g>
+<path class="arrow" d="M215 49H246" marker-end="url(#head)"/>
+<g id="setup-api"><title>Private management API, as described in the pilot update</title><rect class="setup" x="250" y="29" width="210" height="40" rx="8"/><text x="355" y="54">Management API</text></g>
+<path class="arrow" d="M460 49H491" marker-end="url(#head)"/>
+<g id="setup-directory"><title>Blueprint creation requests workload trust; separate steps onboard children and approve permissions</title><rect class="setup" x="495" y="29" width="450" height="40" rx="8"/><text x="720" y="54">Blueprint + trust · separate child + grant</text></g>
+<path class="arrow" d="M500 69V99H355V131" stroke-dasharray="4 4" marker-end="url(#head)"/>
+<text class="join" x="510" y="104">Entra uses this directory configuration</text>
+<text class="lane" x="5" y="124">RUNTIME · TOOL ACCESS</text>
+<g id="runtime-provider"><title>Kubernetes token holder and approved provider</title><rect class="run" x="5" y="136" width="210" height="42" rx="8"/><text x="110" y="162">Kubernetes + provider</text></g>
+<path class="arrow" d="M215 157H246" marker-end="url(#head)"/>
+<g id="runtime-entra"><title>Entra authenticates the workload and issues the child API token</title><rect class="run" x="250" y="136" width="210" height="42" rx="8"/><text x="355" y="162">Entra token exchange</text></g>
+<path class="arrow" d="M460 157H491" marker-end="url(#head)"/>
+<g id="runtime-gateway"><title>Gateway validates token, exact child identity and tool policy</title><rect class="run" x="495" y="136" width="210" height="42" rx="8"/><text x="600" y="162">Gateway policy</text></g>
+<path class="arrow" d="M705 157H736" marker-end="url(#head)"/>
+<g id="runtime-mcp"><title>Permitted tool executes in the MCP backend</title><rect class="run" x="740" y="136" width="205" height="42" rx="8"/><text x="842" y="162">MCP tool</text></g>
+</svg>
+<div class="diagram-mobile"><p><strong>Setup</strong> · Deployment principal → management API → Blueprint and trust. Child onboarding and permission grants are separate steps.</p><p><strong>Runtime</strong> · Kubernetes and its provider → Entra token exchange → gateway policy → MCP tool.</p></div>
+<figcaption>Scope starts at the agent’s outbound MCP call. If an external application invokes the agent over A2A, that incoming call has its own token and policy.</figcaption>
+</figure>
+</section>
+<section id="swagger" aria-labelledby="swagger-title">
+<h2 id="swagger-title">Walk through Swagger</h2>
+<p class="intro">Swagger UI displays the OpenAPI contract for the management API. Each entry tells you the method and path, required inputs, authentication and documented responses. The workplace Swagger export was not supplied. The cards below use operation labels and conceptual fields from the email. They run entirely in the page.</p>
+<div class="controls" aria-label="Management operations">
+<button type="button" data-op="list" aria-pressed="true"><span class="verb">GET</span>List</button>
+<button type="button" data-op="create" aria-pressed="false"><span class="verb post">POST</span>Create</button>
+<button type="button" data-op="status" aria-pressed="false"><span class="verb">GET</span>Status</button>
+<button type="button" data-op="readback" aria-pressed="false">Read-back</button>
+</div>
+<div class="panel" aria-live="polite">
+<div class="spread"><h3 id="op-title">List Blueprints</h3><span id="op-proof" class="badge green">Reported DEV observation</span></div>
+<div class="split">
+<div class="inner"><h4 id="op-input-title">What the request carries</h4><dl id="op-input"><dt>Authorization</dt><dd>Access token for the DEV management API, issued to the deployment principal.</dd><dt>Consumer filter</dt><dd>Use the consumer selection specified in the private contract.</dd></dl></div>
+<div class="inner"><h4 id="op-output-title">What comes back</h4><dl id="op-output"><dt>HTTP 200</dt><dd>The API accepted this read under the reported DEV identity.</dd><dt>0 records</dt><dd>The selected filter returned an empty result. Other Blueprints may exist.</dd></dl></div>
+</div>
+<p class="note" id="op-note"><code>check</code> checks the identity and token claims locally before the GET. Decoding the token locally does not verify its signature.</p>
+</div>
+<ol class="funnel" aria-label="Provisioning lifecycle"><li>Submit approved create</li><li>Capture request ID</li><li>Wait for <code>COMPLETE</code></li><li>Verify directory state</li></ol>
+<details><summary>How to read the real Swagger page</summary><ol><li>Check the selected DEV server and the operation’s authorization requirements. Confirm the expected API audience and management role via the private runbook.</li><li>Expand the operation and check the exact path, path and query parameters, request schema and responses. Read the schema alongside the example.</li><li>Match the creation body against the intended OIDC issuer, namespace, token-holder ServiceAccount and governance metadata. Use the approved procedure for actual submission. Swagger’s live execute action can submit a real change.</li><li>Find the request identifier and status operation. Ask the API owner which read-back proves the exact trust, whether permission updates merge or replace, and how system-managed Graph defaults are preserved.</li></ol></details>
+</section>
+<section id="runtime" aria-labelledby="runtime-title">
+<h2 id="runtime-title">Follow the runtime credentials</h2>
+<p class="intro">The proposed app-only flow uses a multi-instance Blueprint with a separate child client ID. The provider runs for the approved workload and requests the MCP API token for its assigned child.</p>
+<div class="controls" aria-label="Runtime steps">
+<button type="button" data-step="0" aria-pressed="true">1 · Project assertion</button>
+<button type="button" data-step="1" aria-pressed="false">2 · Authenticate Blueprint</button>
+<button type="button" data-step="2" aria-pressed="false">3 · Get child token</button>
+<button type="button" data-step="3" aria-pressed="false">4 · Call and renew</button>
+</div>
+<div class="panel flowstep" aria-live="polite">
+<h3 id="step-title">Kubernetes projects a ServiceAccount assertion</h3>
+<p id="step-text">The token-holder Pod runs under a dedicated ServiceAccount. Kubernetes issues a short-lived assertion for that workload.</p>
+<div class="split"><div class="inner"><div class="label">Input</div><p id="step-in">Pod, ServiceAccount and projected token configuration.</p></div><div class="inner"><div class="label">Output</div><p id="step-out">Signed Kubernetes assertion with an issuer, audience and subject, for example <code>system:serviceaccount:example-namespace:example-token-holder</code>.</p></div></div>
+<p class="note" id="step-gate">The platform team creates and binds the Kubernetes workload. The Entra federated identity credential records which assertion to trust.</p>
+</div>
+<details><summary>Which ID goes where?</summary><dl><dt>Application or client ID</dt><dd>OAuth identifier. The Blueprint client ID authenticates the first exchange. The child client ID selects the child via <code>fmi_path</code> and identifies the client in the second exchange.</dd><dt>Application object ID</dt><dd>Directory identifier of an application object, such as the Blueprint used to look up its trust configuration.</dd><dt>Principal object ID</dt><dd>Tenant-local directory identifier. A role assignment targets the relevant principal. In the app-only MCP token, <code>oid</code> identifies the child principal. <code>azp</code> identifies the client in v2 tokens, or <code>appid</code> in v1.</dd><dt>API audience</dt><dd>The API receiving the token. The Kubernetes assertion, internal exchange token and child MCP access token each serve a distinct purpose.</dd></dl></details>
+</section>
+<section id="permissions" aria-labelledby="permissions-title">
+<h2 id="permissions-title">Where does the MCP role come from?</h2>
+<div class="split">
+<article class="card model"><span class="badge">Earlier lab</span><h3>Direct child assignment</h3><strong>MCP API role → child principal</strong><p>Entra evaluates that child’s approved grant when issuing a token for the MCP API. Each child needs its own assignment.</p></article>
+<article class="card model"><span class="badge amber">Workplace proposal</span><h3>Blueprint inheritance</h3><strong>MCP API role → Blueprint principal → child</strong><p>The proposed application-role grant and inheritance configuration make the role eligible for child tokens. The proposal disables delegated scope inheritance.</p></article>
+</div>
+<p class="note"><strong>Proof to collect</strong> Read back the API-role grant, inheritance settings and absence of a direct grant to the tested child. Acquire a fresh child token for the MCP API and check the <code>roles</code> claim. Ask the management API owner whether its permission operation handles inheritance or whether that needs a separate supported change.</p>
+<p>Inheritance can reach future children. The gateway still admits each approved child and tool explicitly. Where workloads share a Blueprint credential, dedicate the trust boundary or enforce the child binding independently in the provider or broker.</p>
+</section>
+<section id="gateway" aria-labelledby="gateway-title">
+<h2 id="gateway-title">Would the gateway admit this call?</h2>
+<p class="intro">Choose a synthetic request to see where it passes or stops. The simulator evaluates example claims and policy checks in the browser.</p>
+<div class="panel">
+<div class="runner"><label for="scenario">Example request<select id="scenario">
+<option value="healthy">Approved child calls its allowed tool</option>
+<option value="management">Deployment principal sends a management token</option>
+<option value="issuer">Token signature or issuer is invalid</option>
+<option value="expired">Child token expires before renewal</option>
+<option value="sibling">Another child inherited the same role</option>
+<option value="role">Approved child token is missing the MCP role</option>
+<option value="tool">Approved child asks for a different tool</option>
+<option value="network">Caller attempts direct backend access</option>
+</select></label><button id="evaluate" type="button" class="action">Evaluate call</button></div>
+<div class="split"><div class="inner"><h4>Illustrative claims and request</h4><dl id="claims"></dl></div><div class="inner"><h4>Checks in this simulation</h4><ol id="checks" class="checks"></ol></div></div>
+<div id="verdict" class="result" role="status"></div>
+</div>
+<p>The gateway must enforce signature, trusted issuer, audience, time validity, the required role and exact child identity before allowing the route and tool. Network policy must also keep the backend reachable only through the allowed path.</p>
+</section>
+<section id="home-lab" aria-labelledby="lab-title">
+<div class="spread"><h2 id="lab-title">What worked in the home lab?</h2><span class="badge green">Live test · 1 December 2026</span></div>
+<p class="intro">A probe running in the local Kubernetes cluster authenticated to real Microsoft Entra, obtained a child access token, and called the MCP fixture through agentgateway. The lab reused the test Blueprint and API and used direct child role assignments.</p>
+<div class="split">
+<article class="card flowstep">
+<h3>From Kubernetes to the tool</h3>
+<ol class="proof">
+<li>The temporary HTTPS issuer served the cluster’s OIDC discovery document and public signing keys.</li>
+<li>Entra accepted the projected ServiceAccount assertion and issued a child access token with the expected MCP audience, child identity and API role.</li>
+<li>The approved child called <code>lookup_incident</code>. The MCP fixture returned <code>INC-1001</code>.</li>
+</ol>
+</article>
+<article class="card">
+<h3>What was rejected</h3>
+<dl>
+<dt>Missing token</dt><dd>Agentgateway returned HTTP 401.</dd>
+<dt>Different child with the same MCP role</dt><dd>Agentgateway returned HTTP 403.</dd>
+<dt>Forbidden tool and direct backend access</dt><dd>The forbidden tool never reached MCP. A direct connection from the token-holder Pod timed out.</dd>
+</dl>
+</article>
+</div>
+<p class="note"><strong>Backend read-back</strong> The verifier recorded exactly one new allowed tool call and zero forbidden tool calls. This run used a Kubernetes probe as the MCP client. The local kagent/A2A integration, automatic renewal and role inheritance remain unverified.</p>
+<details><summary>Read the saved terminal verification output</summary><pre class="command"><code>PASS: public discovery and JWKS are correct; unrelated route returned 404.
+deployment &quot;incident-tools&quot; successfully rolled out
+deployment &quot;agentgateway&quot; successfully rolled out
+deployment &quot;entra-token-holder&quot; successfully rolled out
+PASS: direct backend connection from token-holder timed out.
+PASS: projected Kubernetes assertion → Blueprint exchange → child access token. Expected audience, exact child and API role.
+PASS: missing token rejected (401).
+PASS: exact child can call lookup_incident; fixture INC-1001 returned.
+PASS: forbidden tool denied.
+PASS: projected Kubernetes assertion → Blueprint exchange → child access token. Expected audience, exact child and API role.
+PASS: same-role sibling rejected (403).
+PASS: backend recorded exactly one new allowed tool call and zero forbidden tool calls.</code></pre></details>
+</section>
+<section id="proof" aria-labelledby="proof-title">
+<h2 id="proof-title">What remains to prove in workplace DEV?</h2>
+<ol class="proof">
+<li><strong>Provision and read back.</strong> Use an approved request. Verify <code>COMPLETE</code>, Blueprint application and principal, and the exact federated issuer, subject and assertion audience.</li>
+<li><strong>Onboard the child and approve the permission.</strong> Create the child, create or reuse the protected MCP API and role, and confirm how the grant and inheritance are configured. Capture a fresh token’s relevant claims without retaining the access credential.</li>
+<li><strong>Prove one allowed path and its denials.</strong> Confirm the approved child can reach only its allowed tool. Check that a sibling, wrong audience, missing role and disallowed tool are rejected, and verify controls on direct backend and provider access.</li>
+<li><strong>Prove renewal and recovery.</strong> Check that the provider and agent integration pick up new tokens, expired tokens are rejected, and restart and revocation behave as intended. Manual Secret updates and restart were a disposable lab workaround.</li>
+</ol>
+<details><summary>What the script and email establish</summary><p>The email reports that Azure CLI matched the deployment service principal, a fresh DEV token carried all six expected management roles, the filtered GET returned HTTP 200 with zero records, and five local offline tests passed. The create operation was not run during those checks. Colleague provisioning notes and the described Swagger contract are context for the proposal.</p><p><code>check</code> reads the list. <code>create</code> without <code>--submit</code> checks selected fields locally without network calls. With <code>--submit</code> it submits one DEV Blueprint creation request. <code>status</code> reads one asynchronous request. The script keeps tokens in memory and does not deploy a workload, create children, configure inheritance or refresh runtime tokens.</p></details>
+<details><summary>What gets created and who owns it?</summary><p>The management workflow requests the Blueprint and its federation. The identity owners onboard the child and approve the API grant. The platform owners configure the token-holder workload, selected native provider or per-agent proxy, agent MCP connection, gateway and network policies. The MCP API owner defines the role and tools.</p><p>The pilot design reuses the existing cluster, kagent, gateway and deployment identity. A proxy, if selected, consumes resources in the existing cluster. Permissions for any Azure resources called by the backend are a separate decision.</p></details>
+</section>
+<footer class="refs">
+<p>Pilot status comes from the supplied workplace update. Microsoft sources explain the public identity model. The private API routes, response fields, approval implementation and target tenant behavior need confirmation in the approved environment.</p>
+<ul><li><a href="https://spec.openapis.org/oas/latest.html">OpenAPI specification</a></li><li><a href="https://learn.microsoft.com/en-us/entra/agent-id/identity-platform/agent-blueprint">Microsoft Learn · Blueprint and instance modes</a></li><li><a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-autonomous-app-oauth-flow">Microsoft Learn · Autonomous app OAuth flow</a></li><li><a href="https://learn.microsoft.com/en-us/entra/agent-id/concept-inheritable-permissions">Microsoft Learn · Inheritable permissions</a></li><li><a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-token-claims">Microsoft Learn · Agent ID token claims</a></li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">Kubernetes · RBAC authorization</a></li></ul>
+</footer>
+</main>
+<script>
+const operations = {
+  list: {
+    title: 'List Blueprints', evidence: 'Reported DEV observation', kind: 'green',
+    input: [['Authorization', 'Access token for the DEV management API, issued to the deployment principal.'], ['Consumer filter', 'Use the consumer selection specified in the private contract.']],
+    output: [['HTTP 200', 'The API accepted this read under the reported DEV identity.'], ['0 records', 'The selected filter returned an empty result. Other Blueprints may exist.']],
+    note: '<code>check</code> checks the identity and token claims locally before the GET. Decoding the token locally does not verify its signature.'
+  },
+  create: {
+    title: 'Submit Blueprint creation', evidence: 'Illustrative · DEV submission pending', kind: 'amber',
+    input: [['Authorization', 'Deployment principal token with the management create role.'], ['Blueprint body', 'Name or purpose, exact OIDC issuer, namespace, token-holder ServiceAccount and governance or approval metadata.']],
+    output: [['Request ID', 'The provisioning workflow has accepted the request. Keep the ID for subsequent status reads.'], ['Processing', 'Validation, approval and provisioning follow as applicable. Approval can be automatic.']],
+    note: '<code>create</code> does local field checks by default. <code>create --submit</code> makes one real submission. The response shape and HTTP status code belong to the private contract.'
+  },
+  status: {
+    title: 'Read provisioning status', evidence: 'Illustrative · DEV submission pending', kind: 'amber',
+    input: [['Authorization', 'Deployment principal token with the management status-read role.'], ['Request ID', 'Use the identifier returned by the create operation.']],
+    output: [['Pending', 'The status read succeeded and work is still in progress.'], ['COMPLETE', 'The workflow reports completion. Verify the directory state next.'], ['Terminal failure, cancellation or denial', 'Stop the provisioning path and follow the actual status and error details.']],
+    note: 'The current <code>status</code> command can exit zero for a pending request because the GET succeeded. A pipeline must check that the returned state is <code>COMPLETE</code>.'
+  },
+  readback: {
+    title: 'Verify the objects created', evidence: 'Required workplace proof', kind: 'amber',
+    input: [['Approved directory read or API operation', 'Ask the identity team which supported view exposes the Blueprint and exact federated credential.'], ['Identity references', 'Resolve the returned Blueprint references to the application object and tenant-local principal.']],
+    output: [['Blueprint and principal', 'Confirm that they are the intended identity objects.'], ['Federated identity credential', 'Compare exact issuer, subject and assertion audience against the token holder’s configuration.']],
+    note: 'Read-back closes the Blueprint provisioning check. Child onboarding, role grants, inheritance and Kubernetes deployment still need their own checks.'
+  }
+};
+const steps = [
+  ['Kubernetes projects a ServiceAccount assertion', 'The token-holder Pod runs under a dedicated ServiceAccount. Kubernetes issues a short-lived assertion for that workload.', 'Pod, ServiceAccount and projected token configuration.', 'Signed Kubernetes assertion with an issuer, audience and subject, for example <code>system:serviceaccount:example-namespace:example-token-holder</code>.', 'The platform team creates and binds the Kubernetes workload. The Entra federated identity credential records which assertion to trust.'],
+  ['The provider authenticates the Blueprint to Entra', 'The provider presents the projected assertion in the proposed direct-federation flow. Entra checks its issuer, subject and audience against the configured trust.', 'Blueprint client ID, Kubernetes assertion, token-exchange scope, and the intended child client ID in <code>fmi_path</code>.', 'A Blueprint exchange token bound to the selected child.', 'The provider must bind the workload to the approved child. An issuer, subject or audience mismatch should stop authentication.'],
+  ['The provider requests an access token as the child', 'The provider sends another client-credentials request to Entra. It switches the OAuth client ID to the child and presents the Blueprint exchange token as the assertion.', 'Child client ID, Blueprint exchange token and the protected MCP API’s <code>/.default</code> scope.', 'Short-lived child MCP token, with the API audience and effective roles appropriate to the grant.', 'The API registration defines the role. The approved direct or inherited grant is what makes that role eligible to appear in the child token.'],
+  ['The child token reaches the gateway and is renewed', 'The agent’s MCP client or proxy presents the child token. The gateway validates it and applies the exact identity, route and tool policy.', 'Child MCP access token and the requested tool.', 'The permitted tool result, or a denial. The provider must obtain and use replacement tokens before expiry.', 'Kubernetes rotates its assertion independently. The provider must use fresh credentials and fail closed if no valid child token is available. The workplace implementation is still unverified.']
+];
+const scenarios = {
+  healthy: {},
+  management: {audience: 'DEV management API', child: 'Deployment principal', role: 'Management roles'},
+  issuer: {trusted: false},
+  expired: {fresh: false},
+  sibling: {child: 'Sibling child B'},
+  role: {role: 'Absent'},
+  tool: {tool: 'export_report'},
+  network: {viaGateway: false}
+};
+const get = (id) => document.getElementById(id);
+function fillDefinitions(target, pairs) {
+  target.replaceChildren();
+  for (const [name, content] of pairs) {
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = name;
+    detail.textContent = content;
+    target.append(term, detail);
+  }
+}
+function bindChoices(selector, dataName, render) {
+  const buttons = document.querySelectorAll(selector);
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+      render(button.dataset[dataName]);
+    });
+  }
+}
+const demoBackends = {
+  kubernetes: {
+    name: 'Kubernetes MCP', tool: 'list_pods', route: 'the Kubernetes MCP route',
+    resource: 'the Kubernetes API', downstream: 'Kubernetes RBAC on the backend’s Kubernetes identity governs which namespaces and resources it can read.'
+  },
+  denodo: {
+    name: 'Denodo MCP', tool: 'query_view', route: 'the Denodo MCP route',
+    resource: 'an approved Denodo view', downstream: 'The backend needs an approved Denodo credential or supported user-identity flow, plus permissions on the intended views.'
+  }
+};
+let demoStep = 0;
+
+function renderDemo() {
+  const backend = demoBackends[get('demo-backend').value];
+  const stages = [
+    ['Submit the request and read back the Blueprint',
+      'Swagger shows the create POST. The client presents a access token for the management API. The immediate result is a request ID. Check for COMPLETE, then read back the Blueprint client ID, the directory object or principal references and the exact federated trust.',
+      'Management API token issued to the approved setup identity.',
+      'The Blueprint’s federated credential trusts the stated OIDC issuer, ServiceAccount subject and assertion audience.',
+      'The email reports a deployment service principal. If Swagger uses a UAMI in your environment, check the token’s client identity and audience against the private contract. Swagger documents the request and can send it with the provided credential.',
+      'The deployment identity calls the management API. The workflow requests a Blueprint with Kubernetes federation.'],
+    ['Bind the agent to a child identity and configure its MCP connection',
+      'Onboard a child under the Blueprint. Configure the token-holder workload and provider with the approved Blueprint and child client IDs. Register or reuse the protected API, approve its app role and configure the agent’s MCP URL to point to ' + backend.route + '.',
+      'The role is granted to the child directly, or to the Blueprint principal with supported inheritance configured.',
+      'The MCP URL selects the gateway route. The route maps the request to ' + backend.name + ' and binds the approved child and permitted tool in policy.',
+      'The Entra API registration supplies the token audience and permission roles. The gateway route and backend supply the network destination. Record the audience and destination separately even if both names refer to the same MCP.',
+      'Identity configuration goes into Entra. The MCP URL and gateway policy go into the platform deployment.'],
+    ['Let an approved application invoke the agent',
+      'An application uses its own UAMI to request an access token for the protected A2A API. The incoming gateway policy checks that audience, the invoke role and the exact application identity for the named agent route.',
+      'Application UAMI token with the A2A API audience and the approved invoke role.',
+      'The A2A gateway route forwards the task to the named agent. This is the separate application-to-agent onboarding request.',
+      'The agent starts a separate credential flow if it chooses to call a tool. The application’s A2A token stays on the incoming side.',
+      'The inbound A2A route answers which application can invoke which agent.'],
+    ['Let the child identity use the MCP tool',
+      'The provider exchanges the projected Kubernetes assertion through the Blueprint for a child token aimed at the protected MCP API. The agent or proxy presents it on ' + backend.route + ' and requests the example tool ' + backend.tool + '.',
+      'Child Agent ID token with the MCP API audience, exact child identity and required application role.',
+      'The gateway validates the token and tool policy, then forwards to ' + backend.name + '. The backend accesses ' + backend.resource + ' using its own configured authorization.',
+      backend.downstream + ' The Entra handshake to the MCP route establishes agent access to that route and tool.',
+      'The outbound MCP route answers which child identity can call which tool.']
+  ];
+  const [title, main, left, right, note, caption] = stages[demoStep];
+  for (const [id, value] of [['demo-title', title], ['demo-main', main], ['demo-left', left], ['demo-right', right], ['demo-note', note], ['demo-caption', caption], ['demo-svg-backend', backend.name]]) {
+    get(id).textContent = value;
+  }
+  get('demo-left-title').textContent = demoStep === 1 ? 'Identity and permission' : 'Credential on this hop';
+  for (const node of document.querySelectorAll('.demo-node')) {
+    node.classList.toggle('active', node.dataset.lane.split(' ').includes(String(demoStep)));
+  }
+}
+
+bindChoices('[data-demo]', 'demo', (step) => {
+  demoStep = Number(step);
+  renderDemo();
+});
+get('demo-backend').addEventListener('change', renderDemo);
+renderDemo();
+bindChoices('[data-op]', 'op', (id) => {
+  const operation = operations[id];
+  get('op-title').textContent = operation.title;
+  get('op-proof').textContent = operation.evidence;
+  get('op-proof').className = 'badge ' + operation.kind;
+  fillDefinitions(get('op-input'), operation.input);
+  fillDefinitions(get('op-output'), operation.output);
+  get('op-note').innerHTML = operation.note;
+});
+bindChoices('[data-step]', 'step', (id) => {
+  const fields = ['step-title', 'step-text', 'step-in', 'step-out', 'step-gate'];
+  steps[id].forEach((value, index) => { get(fields[index]).innerHTML = value; });
+});
+function evaluateCall() {
+  const call = {
+    viaGateway: true,
+    trusted: true,
+    audience: 'Protected MCP API',
+    child: 'Approved child A',
+    role: 'example.mcp.use',
+    fresh: true,
+    tool: 'list_reports',
+    ...scenarios[get('scenario').value]
+  };
+  fillDefinitions(get('claims'), [
+    ['Signature / issuer', call.trusted ? 'Valid signature · approved Entra issuer' : 'Untrusted'],
+    ['aud · target API', call.audience],
+    ['oid · caller principal', call.child],
+    ['roles · API grant', call.role],
+    ['exp · token time', call.fresh ? 'Within validity window' : 'Expired'],
+    ['Requested tool', call.tool],
+    ['Network path', call.viaGateway ? 'Via gateway' : 'Direct to backend']
+  ]);
+  const checks = [
+    ['Network path', call.viaGateway, 'Network policy blocks direct backend access.'],
+    ['Signature and issuer', call.trusted, 'The gateway rejects an untrusted token.'],
+    ['MCP API audience', call.audience === 'Protected MCP API', 'The token was issued for a different API.'],
+    ['Time validity', call.fresh, 'The token is expired. The provider must obtain a fresh token.'],
+    ['Required application role', call.role === 'example.mcp.use', 'The child token lacks the required MCP role.'],
+    ['Exact child principal', call.child === 'Approved child A', 'A sibling with the same role still needs its own route policy.'],
+    ['Permitted tool', call.tool === 'list_reports', 'This route does not allow the requested tool.']
+  ];
+  let denial = '';
+  get('checks').replaceChildren();
+  for (const [name, passed, explanation] of checks) {
+    const item = document.createElement('li');
+    if (denial) {
+      item.className = 'skip';
+      item.textContent = name + ' · skipped';
+    } else if (!passed) {
+      denial = explanation;
+      item.className = 'fail';
+      item.textContent = name + ' · failed';
+    } else {
+      item.textContent = name + ' · passed';
+    }
+    get('checks').append(item);
+  }
+  const verdict = get('verdict');
+  verdict.classList.toggle('denied', Boolean(denial));
+  verdict.textContent = denial ? 'Denied. ' + denial : 'Allowed. MCP receives the request for list_reports.';
+}
+get('scenario').addEventListener('change', evaluateCall);
+get('evaluate').addEventListener('click', evaluateCall);
+evaluateCall();
+</script>
+</body>
+</html>

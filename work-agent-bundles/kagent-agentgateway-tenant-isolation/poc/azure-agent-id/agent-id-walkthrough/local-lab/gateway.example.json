@@ -1,0 +1,51 @@
+{
+  "binds": [
+    {
+      "port": 3000,
+      "listeners": [
+        {
+          "routes": [
+            {
+              "policies": {
+                "jwtAuth": {
+                  "issuer": "https://login.microsoftonline.com/{{TENANT_ID}}/v2.0",
+                  "audiences": [
+                    "{{MCP_API_CLIENT_ID}}"
+                  ],
+                  "jwks": {
+                    "file": "/lab/jwks.json"
+                  },
+                  "mode": "strict"
+                },
+                "authorization": {
+                  "rules": [
+                    "\"{{MCP_API_APP_ROLE}}\" in jwt.roles && jwt.oid == \"{{APPROVED_CHILD_OBJECT_ID}}\" && jwt.azp == \"{{APPROVED_CHILD_CLIENT_ID}}\""
+                  ]
+                },
+                "mcpAuthorization": {
+                  "rules": [
+                    "mcp.tool.name == \"lookup_incident\""
+                  ]
+                }
+              },
+              "backends": [
+                {
+                  "mcp": {
+                    "targets": [
+                      {
+                        "name": "incident",
+                        "mcp": {
+                          "host": "http://incident-tools:8080/mcp"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

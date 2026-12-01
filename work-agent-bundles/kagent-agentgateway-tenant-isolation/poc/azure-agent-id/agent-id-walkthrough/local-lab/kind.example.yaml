@@ -1,0 +1,15 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  apiServerAddress: "127.0.0.1"
+nodes:
+  - role: control-plane
+kubeadmConfigPatches:
+  - |
+    apiVersion: kubeadm.k8s.io/v1beta3
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        service-account-issuer: "{{LAB_OIDC_ISSUER}}"
+        service-account-jwks-uri: "{{LAB_OIDC_ISSUER}}/openid/v1/jwks"
+        api-audiences: "https://kubernetes.default.svc.cluster.local"

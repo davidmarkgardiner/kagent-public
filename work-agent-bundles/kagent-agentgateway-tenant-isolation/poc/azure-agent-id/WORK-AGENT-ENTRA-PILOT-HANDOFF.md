@@ -28,6 +28,8 @@ The Blueprint trusts the agent's **token-holder workload**, which may be the kag
 
 ## Update the existing workplace HTML presentations
 
+Use the [interactive walkthrough](agent-id-walkthrough/index.html) as a visual reference. Download it and open it in Chrome. The [evidence index](agent-id-walkthrough/README.md) includes the live terminal transcript, the earlier AKS receipt, and sanitized lab files.
+
 - Draw setup, inbound A2A and outbound MCP as three paths with separate labels for their identities and token audiences.
 - Make Swagger a click-through from **POST → request ID → status → identity read-back**. Show child onboarding and permission work as follow-on steps. Use actual routes and schemas only from the approved private contract.
 - For Kubernetes and Denodo, show **child token → gateway route → named tool → backend resource authorization**. Use real names and status only where the workplace evidence supports them.

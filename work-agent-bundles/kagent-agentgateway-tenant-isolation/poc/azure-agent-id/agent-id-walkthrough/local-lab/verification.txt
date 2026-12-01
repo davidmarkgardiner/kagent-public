@@ -1,0 +1,12 @@
+PASS: public discovery and JWKS are correct; unrelated route returned 404.
+deployment "incident-tools" successfully rolled out
+deployment "agentgateway" successfully rolled out
+deployment "entra-token-holder" successfully rolled out
+PASS: direct backend connection from token-holder timed out.
+PASS: projected Kubernetes assertion → Blueprint exchange → child access token. Expected audience, exact child and API role.
+PASS: missing token rejected (401).
+PASS: exact child can call lookup_incident; fixture INC-1001 returned.
+PASS: forbidden tool denied.
+PASS: projected Kubernetes assertion → Blueprint exchange → child access token. Expected audience, exact child and API role.
+PASS: same-role sibling rejected (403).
+PASS: backend recorded exactly one new allowed tool call and zero forbidden tool calls.

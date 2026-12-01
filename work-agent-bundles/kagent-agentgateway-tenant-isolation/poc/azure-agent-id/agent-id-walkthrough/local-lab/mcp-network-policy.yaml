@@ -1,0 +1,14 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: incident-tools-gateway-only
+spec:
+  podSelector:
+    matchLabels: {app: incident-tools}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels: {app: agentgateway}
+    ports:
+    - {protocol: TCP, port: 8080}

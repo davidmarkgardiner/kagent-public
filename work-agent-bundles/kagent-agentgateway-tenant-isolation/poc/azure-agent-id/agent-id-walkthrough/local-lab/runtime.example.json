@@ -1,0 +1,11 @@
+{
+  "tenantId": "{{TENANT_ID}}",
+  "blueprintAppId": "{{BLUEPRINT_CLIENT_ID}}",
+  "agentAppId": "{{APPROVED_CHILD_CLIENT_ID}}",
+  "agentObjectId": "{{APPROVED_CHILD_OBJECT_ID}}",
+  "apiAppId": "{{MCP_API_CLIENT_ID}}",
+  "roleValue": "{{MCP_API_APP_ROLE}}",
+  "localIssuer": "{{LAB_OIDC_ISSUER}}",
+  "siblingAppId": "{{SIBLING_CHILD_CLIENT_ID}}",
+  "siblingObjectId": "{{SIBLING_CHILD_OBJECT_ID}}"
+}
