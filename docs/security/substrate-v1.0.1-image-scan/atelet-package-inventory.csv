@@ -1,0 +1,5 @@
+scanned_digest_reference,binary,package,version
+ghcr.io/agent-substrate/substrate/atelet@sha256:820bf031de022607210e1520dc778839a707de1c92fade5090c76c197acc7661,ko-app/atelet,stdlib,v1.27.4
+ghcr.io/agent-substrate/substrate/atelet@sha256:820bf031de022607210e1520dc778839a707de1c92fade5090c76c197acc7661,ko-app/atelet,github.com/klauspost/compress,v1.20.4
+ghcr.io/kagent-dev/substrate/atelet@sha256:d4e0f964a09e36c7d0943ca0fed8cfb2bcdb236e6b3941d12a8337dca275d61a,ko-app/atelet,stdlib,v1.27.3
+ghcr.io/kagent-dev/substrate/atelet@sha256:d4e0f964a09e36c7d0943ca0fed8cfb2bcdb236e6b3941d12a8337dca275d61a,ko-app/atelet,github.com/klauspost/compress,v1.19.1

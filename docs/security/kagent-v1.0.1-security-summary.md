@@ -4,6 +4,8 @@
 
 **Check internal controller access first.** The air gap reduces internet exposure. Internal callers still matter. The v1.0.1 chart defaults to `insecure` authentication, and the OIDC proxy option requires an enforced network boundary. A `ClusterIP` service alone does not restrict access from other pods. Verify that only the authenticated front door and explicitly trusted workloads can reach the controller's HTTP, gRPC, and MCP listeners. Restrict direct access from ordinary workloads before expanding the rollout. [Tagged Helm values](https://raw.githubusercontent.com/kagent-dev/kagent/v1.0.1/helm/kagent/values.yaml) · [Tagged OIDC guidance](https://raw.githubusercontent.com/kagent-dev/kagent/v1.0.1/docs/architecture/oidc-proxy-authentication.md)
 
+**Substrate image scan.** A follow-up scan covered both public Substrate v1.0.1 releases and the Substrate v1.0.0 `ateapi` images pinned by kagent. It found OpenFGA CVE-2026-137181 in every `ateapi` image checked. Verify which internal identities can reach `ateapi` and request a supported patched build before expanding access. [Scan report and digests](substrate-v1.0.1-image-scan/README.md)
+
 ## Dependency findings
 
 | Component | Finding | Assessment |
