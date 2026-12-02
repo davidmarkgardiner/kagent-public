@@ -21,6 +21,6 @@ Start with monthly cost reports per team. Move to internal charges after the rep
 
 Use per-Actor usage records and map the atespace to the owning team. For kagent v1.0.1, the supported Substrate pin is v1.0.0. That version’s aggregate CPU counter can miss much of a short activation. Use it for dashboards and reconcile per-Actor records before using them to allocate costs. [kagent version support](https://kagent.dev/docs/kagent/latest/reference/versions/) · [Tagged usage records](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events) · [Tagged metric registry](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/metrics/registry/metrics.yaml)
 
-[Map Substrate usage records to cost-centre labels](substrate-usage-records-cost-attribution.md).
+The proposed nightly reporting job would join Substrate usage to team cost centres and write a daily report. [Nightly job and sources of truth](substrate-usage-records-cost-attribution.md#proposed-nightly-reporting-job)
 
 This is a proposed billing design. The workplace telemetry, cost exports, and reconciliation remain unverified.

@@ -2,6 +2,30 @@
 
 Use a platform-owned cost-centre label on each team's Kubernetes Namespace. Join Substrate's `ate.atespace` field to that namespace and write the cost centre into the billing record. kagent names an ordinary agent's atespace after the agent's namespace, so the mapping survives a move between workers. Use the WorkerPool fields to track which pool supplied capacity. This guide covers Agent Substrate v1.0.0, the version pinned by kagent v1.0.1. [Shared AKS billing summary](shared-aks-agent-billing.md) · [kagent atespaces](https://kagent.dev/docs/kagent/latest/about/architecture/agent-substrate/) · [Version support](https://kagent.dev/docs/kagent/latest/reference/versions/)
 
+## Proposed nightly reporting job
+
+Platform Engineering would build and operate a small reporting job. Substrate supplies the measurements. The job joins them to cost centres and produces a daily internal usage report for review. The first version would report observed usage and attribution gaps. Finance-approved rates and reconciled costs can be added after the pilot.
+
+Run it as a Kubernetes `CronJob` in a platform-owned reporting namespace outside `ate-system`. For the pilot, run at 02:00 UTC and report the previous UTC day. Give the job read access to its inputs and write access to its report destination. Keep the job image, inputs, and output inside the approved network boundary. Use `concurrencyPolicy: Forbid` to prevent overlapping scheduled runs of that CronJob. Make the write idempotent because Kubernetes can create more than one Job for a schedule or miss one. [Kubernetes CronJob scheduling and limitations](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
+
+### Sources of truth
+
+| Question | Authoritative input |
+| --- | --- |
+| What Actor usage did we observe? | The internal log store's Substrate `ate.actor.usage_sampled` events. The tagged schema defines the fields, units, and sampling behaviour. [Substrate v1.0.0 usage event contract](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events) |
+| Which cost centre owns it? | A platform-owned, effective-dated namespace-to-cost-centre registry in GitOps. Join the event's `ate.atespace` to the namespace using the mapping effective at the time of usage. [kagent atespace naming](https://kagent.dev/docs/kagent/latest/about/architecture/agent-substrate/#atespaces) |
+| Who initiated the work? | The authenticated invocation record from the service that accepted the request. Use the kagent Session ID as the correlation key where the caller record includes it. [kagent Actor identity](https://kagent.dev/docs/kagent/latest/observability/substrate-telemetry/#actor-identity) |
+| What did capacity or model usage cost? | Use Finance-approved Azure Cost Management exports for infrastructure reconciliation. Use approved model rates and gateway usage records for inference estimates. Publish estimates and any unreconciled amounts explicitly. [Azure Cost Management exports](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports) · [agentgateway model cost tracking](https://agentgateway.dev/docs/kubernetes/latest/documentation/llm/cost-controls/cost-tracking/) |
+
+### What the job produces
+
+1. Read the day's events plus adjacent samples needed to calculate usage at the edges of the day. Deduplicate replayed records before grouping by cluster, Actor UID, and activation epoch. Calculate observed CPU usage from counter deltas and estimate memory GiB-hours from time-weighted samples. Flag intervals without sufficient data.
+2. Apply the effective-dated cost-centre mapping and keep its version in the report metadata. Give unmapped usage and snapshot builds their own rows.
+3. Write a CSV or internal table with one row per day, cluster, cost centre, and WorkerPool. Include observed CPU-seconds, estimated memory GiB-hours, activation count, and data-quality flags. Keep idle capacity and other platform costs on separate lines when adding cost data.
+4. Publish a complete replacement for that day and cluster in one atomic write, or replace the reporting partition in a database transaction. Allow a backfill for a specified date so delayed events can be included without appending a duplicate report.
+
+This section specifies proposed behaviour for the reporting job. The current guide defines the design and references. Implementation and workplace validation are still pending.
+
 ## Read the usage records
 
 Workers emit `ate.actor.usage_sampled` as an OTLP log event. The stdout equivalent is `Actor usage sampled`. An activation can emit an initial sample, periodic samples, and a final sample. A crash can leave an activation without a final sample. An absent measurement means usage was unmeasured. [Tagged usage record contract](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events)
