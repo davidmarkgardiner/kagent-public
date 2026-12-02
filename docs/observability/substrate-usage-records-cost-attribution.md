@@ -1,0 +1,57 @@
+# Map Agent Substrate usage records to cost centres
+
+Use a platform-owned cost-centre label on each team's Kubernetes Namespace. Join Substrate's `ate.atespace` field to that namespace and write the cost centre into the billing record. kagent names an ordinary agent's atespace after the agent's namespace, so the mapping survives a move between workers. Use the WorkerPool fields to track which pool supplied capacity. This guide covers Agent Substrate v1.0.0, the version pinned by kagent v1.0.1. [Shared AKS billing summary](shared-aks-agent-billing.md) · [kagent atespaces](https://kagent.dev/docs/kagent/latest/about/architecture/agent-substrate/) · [Version support](https://kagent.dev/docs/kagent/latest/reference/versions/)
+
+## Read the usage records
+
+Workers emit `ate.actor.usage_sampled` as an OTLP log event. The stdout equivalent is `Actor usage sampled`. An activation can emit an initial sample, periodic samples, and a final sample. A crash can leave an activation without a final sample. An absent measurement means usage was unmeasured. [Tagged usage record contract](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events)
+
+| Field | Use |
+| --- | --- |
+| `ate.atespace` | Resolve the team namespace for an ordinary kagent session. |
+| `ate.actor.uid`, `ate.actor.epoch` | Identify an activation. An Actor can keep its UID across resumes, and each activation has its own epoch. Include the cluster ID when collecting from multiple clusters. |
+| `ate.template.atespace`, `ate.template.name` | Identify the exact compiled ActorTemplate for agent-level attribution. |
+| `ate.workerpool.namespace`, `ate.workerpool.name` | Identify the pool that supplied capacity and reconcile usage against pool costs. |
+| `ate.stats.cpu.time` | Read cumulative CPU seconds within an activation. Use the highest measured value per epoch for its observed total. |
+| `ate.stats.memory.working_set` | Read memory bytes at the sample time. Weight samples by time to estimate GiB-hours and flag gaps. |
+
+For example, samples of 0.2, 1.4, and 2.1 CPU-seconds in one epoch contribute 2.1 CPU-seconds. If the next epoch reaches 0.9, the two observed epochs contribute 3.0 CPU-seconds. For monthly windows, use deltas between valid samples within each epoch and define how to allocate intervals that cross month-end. Retain the quality of the estimate alongside the total. [Tagged CPU and memory semantics](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events)
+
+## Identify who used which resource
+
+| Question | Evidence |
+| --- | --- |
+| Which Actor used CPU and memory? | Use its Actor UID, activation epoch, and the CPU and working-set fields in the usage event. |
+| Which team or agent ran the workload? | Map the Actor's atespace to the namespace and cost centre. Use the exact ActorTemplate reference for agent-level attribution. |
+| Which pool provided the compute? | Use the WorkerPool namespace and name from the same event. Use pool capacity and cost data to account for idle workers. |
+| Which person or service initiated the work? | Correlate the Session ID with authenticated invocation records from the service that accepted the request. For shared sessions, keep who invoked each turn as a separate field from the session owner. |
+| Which model, external tool, or object store was used? | Use the model gateway, tool audit, or object-store records for the relevant resource. Join through the verified workload or request identity available in each system. |
+
+Substrate supplies the Actor and resource measurement. A platform-owned mapping supplies the billing owner. Authenticated request records supply the caller. Keep these fields available so shared sessions and background work can be attributed correctly. [Substrate usage records](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events) · [kagent Actor-to-Session identity](https://kagent.dev/docs/kagent/latest/observability/substrate-telemetry/)
+
+## Attach cost-centre metadata
+
+Keep the label and optional ownership reference in platform-managed GitOps. The following values are illustrative. [Kubernetes labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) · [Kubernetes annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-payments
+  labels:
+    finops.example.com/cost-centre: "CC-042"
+  annotations:
+    finops.example.com/owner-ref: "finance-register/payments"
+```
+
+For an event with `ate.atespace=team-payments`, the billing job looks up the namespace in the approved registry and adds `CC-042` to the billing row. The usage event carries Substrate's fields. The billing job performs the Kubernetes metadata join. Use an effective-dated mapping or store the mapping version and resolved cost centre with each row so later label changes preserve historical attribution. Report `ate-golden` snapshot builds and unmapped records on explicit lines. [Tagged usage fields](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events) · [kagent telemetry identity](https://kagent.dev/docs/kagent/latest/observability/substrate-telemetry/)
+
+If multiple cost centres share a namespace, use an Agent-level billing label. Keep the exact ActorTemplate reference mapped to the Agent UID, runtime revision, and effective cost centre. kagent records the reference and UID in its runtime revision record. Compiled template names can contain a truncated Agent name and a shortened revision, so use the recorded reference for the join. For live API calls, `ResolveAgentIdentity` can return the Agent's current metadata when called with a correctly scoped Actor token. Snapshot the resolved billing attribution when recording usage. [Tagged revision mapping](https://github.com/kagent-dev/kagent/blob/v1.0.1/go/core/internal/controller/reconciler.go#L411-L419) · [Tagged template naming](https://github.com/kagent-dev/kagent/blob/v1.0.1/go/core/internal/substrate/actor_template.go#L213-L219) · [Agent identity API](https://kagent.dev/docs/kagent/latest/about/substrate-runtime/identity/)
+
+## Verify the attribution before charging
+
+1. Collect usage logs through the internal logging pipeline. Choose one ingestion path or deduplicate stdout and OTLP copies.
+2. Run one session for each of two teams and suspend and resume one session. Confirm both activations land on the expected cost centre, including after a worker change if one occurs.
+3. Check for duplicate records, missing samples, and unknown mappings. Reconcile worker capacity and idle cost separately from active Actor usage.
+
+The tagged source documents best-effort delivery. This design uses the published field contract. Workplace collection and billing accuracy remain unverified. [Tagged delivery behaviour](https://github.com/kagent-dev/substrate/blob/v1.0.0/docs/guides/observability.md#per-actor-usage-events)
