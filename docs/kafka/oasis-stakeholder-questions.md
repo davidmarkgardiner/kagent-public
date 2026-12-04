@@ -1,22 +1,75 @@
-# Oasis onboarding questions
+# Where could an agent help with Oasis onboarding?
 
-Could you walk us through one typical Oasis onboarding request, from the initial ask to the point where the application can use Confluent Cloud Kafka? A redacted example request, pipeline definition or run summary would help. Please share examples through the usual internal channels.
+**Which parts of an Oasis onboarding request need a conversation or a judgment call today?** Please walk us through one straightforward request and one that needed clarification, a choice or an exception. At each point, who made the decision, what information did they need, and what would you want an agent to do? A redacted request, deployment definition or run summary shared internally would help.
 
-1. **What does a team request and receive?** Where do they submit the request today? Do you create a new Kafka cluster or onboard them to an existing one with topics, access and client configuration? Which inputs must the requester supply, and which steps take the most back-and-forth?
-2. **How do you deploy changes today?** Which system and repo hold the infrastructure code, pipeline templates and any application configuration? What starts a deployment today: a PR, a pipeline run, an API call or a manual step? Can another service submit a standard request, trigger an approved pipeline or read its run status? Who approves changes in test and production?
-3. **Which identities do you use?** Does the deployment pipeline use a user-assigned managed identity (UAMI), a federated service connection or another identity for Azure? If an agent-side tool needs Azure access from the Oasis namespace, can its Kubernetes service account use Microsoft Entra Workload ID with a dedicated UAMI? Who owns the identity and approves its Azure scope? Separately, how do the pipeline and application authenticate to Confluent Cloud?
-4. **Which MCP tools can we use?** Is Azure MCP Server approved for use from the shared agentic cluster? Is there an approved endpoint we can call, and can it reach the required Azure services from the Oasis namespace? Which read operations would help (for example, checking resource groups, private endpoints or DNS), and are any write operations allowed? Are there approved Confluent, source-control or pipeline APIs or MCP servers we should reuse?
-5. **What should the agent actually do?** Which actions would save your team time: guide requesters, validate inputs, look up approved resources, open a configuration PR, submit an approved pipeline run, or report status and blockers? Which should it be allowed to perform, and which need a person or the pipeline to act?
-6. **How do you know onboarding is complete?** What evidence do you deliver today, such as topic and access verification or a test produce-and-consume from the application network? Is there a standard non-production request we could use to try the integration?
+## Possible use cases to discuss
 
+| Where the agent might help | Question for Oasis | Capability needed |
+| --- | --- | --- |
+| Understand the request | When someone says “I need Kafka,” what do you ask before you can help? Which answers change the next step? | Approved onboarding guidance and a list of required inputs. |
+| Help the requester choose | Where are there several valid options, such as joining a shared cluster versus requesting a new one, if you offer both? Which decisions belong with the requester, and which need an Oasis owner? | Service catalogue and decision rules. An approved read-only lookup if the options depend on live resources. |
+| Formulate the request | What does a complete, valid request look like? Can we take a redacted example and turn it into the exact payload or configuration you accept? | Request schema or template, validation rules and a way to preview the result. |
+| Submit the request | Once the requester confirms the details, what should the agent be allowed to submit? Can it call an onboarding API, create a configuration PR, or queue an existing pipeline? Where do approvals happen? | A supported submission interface, scoped identity and a request or run ID. |
+| Follow up | Which delays or failures lead to support queries? Can the agent explain what's missing, who needs to act, and how the requester knows Kafka is ready to use? | Status and outcome lookup, including approval state, errors and verification results. |
+
+Which one or two of these would you try first? Is there a recurring case missing from the table?
+
+## Example journey to validate with Oasis
+
+The agent would handle the points that need clarification or a conversation. The existing workflow would validate policy, enforce approvals, deploy and verify. Tell us where this differs from your process.
+
+```mermaid
+sequenceDiagram
+    participant R as Requester
+    participant A as Oasis agent
+    participant W as Onboarding API or pipeline
+    participant O as Oasis owner
+
+    R->>A: Describe the Kafka need
+    alt Missing information or a choice to make
+        A->>R: Ask a follow-up or explain available options
+        R->>A: Supply details or choose an option
+    else Standard request
+        A->>A: Populate the approved request template
+    end
+    opt Exception needs an Oasis decision
+        A->>O: Share the question and request context
+        O-->>A: Record the decision
+    end
+    A-->>R: Show the draft request
+    alt Requester confirms a complete request
+        R->>A: Confirm the request
+        A->>W: Submit structured request
+        W-->>A: Return validation result or request ID
+        opt Request accepted
+            opt Deployment approval required
+                W->>O: Request approval
+                O-->>W: Record approval decision
+            end
+            W->>W: If allowed, provision and verify
+            A->>W: Look up request status
+            W-->>A: Return current status and available evidence
+        end
+        A-->>R: Share validation errors, status or handover
+    else Request needs revision
+        A-->>R: Keep the request in draft
+    end
+```
+
+## What can we prove before building an agent?
+
+- **Deployment today.** Which repo and pipeline own the infrastructure and client configuration? What triggers a run today, and which validation and approval gates apply?
+- **Interface today.** Can we take one approved non-production example and use a plain client to validate or preview it, submit it through an existing API, PR or pipeline, and read the result using its request ID? What counts as a verified handover? If an operation is missing, who owns building it?
+- **Identity and reachability.** Can that client reach the interface from the intended namespace with the same permissions the future tool would use? What identity does the deployment pipeline use for Azure today? Could a tool running in the namespace use Microsoft Entra Workload ID with a user-assigned managed identity (UAMI)? How do the pipeline and application authenticate to Confluent?
+- **Tool availability.** Which approved APIs or MCP servers already expose the required operations? Is Azure MCP approved from the agentic cluster, and which Azure lookups would the chosen use case actually need? Does Oasis already have a suitable onboarding API or pipeline tool, or would it need a small adapter or a new service?
+
+**First test.** Use a plain client with an approved test identity and a redacted non-production request. Confirm it can reach the interface, get a useful error for incomplete inputs, submit a valid request through the existing approval path and retrieve the status and verification evidence. If that works with existing tools, try a small agent pilot. If it exposes a missing interface or permission, estimate that work before committing to the agent. Guidance and request drafting can be tested separately against approved documentation and sample requests.
 
 ## Is this worth doing?
 
-7. **How much work does onboarding take today?** Roughly how many requests do you handle per month? For a typical request, how much staff time goes into intake, clarification and follow-up, and how long does the requester wait? What takes longest, and how much of that time is spent waiting for approvals or provisioning?
-8. **What improvement would make an agent worthwhile?** Which measurable outcome matters most to you: fewer clarification rounds, less staff time, more requests ready on first submission, or faster handover? What improvement would justify the investment? Could a better form or a small pipeline change achieve the same result?
-9. **What would it cost both teams to build and own?** What can we reuse today? What new integration, identity or network approvals, testing and support would Oasis and the agent platform team each need to provide? Who could own the integration after launch, and how much time can each team commit for a pilot and ongoing support?
-10. **What would make us proceed, defer or stop?** Which single request type could we try in non-production and compare with the current process or an improved form? What timebox and success threshold would we agree before starting, and who would make the decision once we have the results?
-
-Rough estimates are fine. Please flag where we would need to sample recent requests or check with the team that owns deployment.
+- How many requests arrive per month? For a typical request, how much staff time goes into clarification and follow-up, and how much elapsed time goes into waiting for approvals or provisioning?
+- What improvement would justify the work? For the selected use case, compare the same requests with the current process or an improved form. Measure time spent, clarification rounds or the share of requests that are complete on first submission.
+- What would Oasis and the agent platform team each need to build, approve and support? Who would own the tools after launch?
+- What timebox, success threshold and effort limit should we agree before a pilot? Who would decide whether to proceed, defer or stop?
 
 [Oasis onboarding discussion brief](oasis-agent-onboarding.md)
