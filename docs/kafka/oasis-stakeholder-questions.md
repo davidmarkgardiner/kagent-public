@@ -1,0 +1,12 @@
+# Oasis onboarding questions
+
+Could you walk us through one typical Oasis onboarding request, from the initial ask to the point where the application can use Confluent Cloud Kafka? A redacted example request, pipeline definition or run summary would help. Please share examples through the usual internal channels.
+
+1. **What does a team request and receive?** Where do they submit the request today? Do you create a new Kafka cluster or onboard them to an existing one with topics, access and client configuration? Which inputs must the requester supply, and which steps take the most back-and-forth?
+2. **How do you deploy changes today?** Which system and repo hold the infrastructure code, pipeline templates and any application configuration? What starts a deployment today: a PR, a pipeline run, an API call or a manual step? Can another service submit a standard request, trigger an approved pipeline or read its run status? Who approves changes in test and production?
+3. **Which identities do you use?** Does the deployment pipeline use a user-assigned managed identity (UAMI), a federated service connection or another identity for Azure? If an agent-side tool needs Azure access from the Oasis namespace, can its Kubernetes service account use Microsoft Entra Workload ID with a dedicated UAMI? Who owns the identity and approves its Azure scope? Separately, how do the pipeline and application authenticate to Confluent Cloud?
+4. **Which MCP tools can we use?** Is Azure MCP Server approved for use from the shared agentic cluster? Is there an approved endpoint we can call, and can it reach the required Azure services from the Oasis namespace? Which read operations would help (for example, checking resource groups, private endpoints or DNS), and are any write operations allowed? Are there approved Confluent, source-control or pipeline APIs or MCP servers we should reuse?
+5. **What should the agent actually do?** Which actions would save your team time: guide requesters, validate inputs, look up approved resources, open a configuration PR, submit an approved pipeline run, or report status and blockers? Which should it be allowed to perform, and which need a person or the pipeline to act?
+6. **How do you know onboarding is complete?** What evidence do you deliver today, such as topic and access verification or a test produce-and-consume from the application network? Is there a standard non-production request we could use to try the integration?
+
+[Oasis onboarding discussion brief](oasis-agent-onboarding.md)
