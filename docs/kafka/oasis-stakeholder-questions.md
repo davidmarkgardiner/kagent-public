@@ -1,5 +1,15 @@
 # Where could an agent help with Oasis onboarding?
 
+## Questions to start with
+
+- If you had an Oasis agent tomorrow, what would you expect it to do?
+- What tools or systems would you expect it to connect to, and what should it be able to do on your behalf?
+- Where does onboarding depend on a conversation or a judgment call? Which of those situations would you want the agent to help with?
+- How do you picture someone using it? Would they start in chat, in your existing onboarding flow, or somewhere else? Is there an onboarding API the agent could call?
+- Where would the agent make the biggest difference for your team or the people onboarding?
+
+## Follow-up questions and examples
+
 **Which parts of an Oasis onboarding request need a conversation or a judgment call today?** Please walk us through one straightforward request and one that needed clarification, a choice or an exception. At each point, who made the decision, what information did they need, and what would you want an agent to do? A redacted request, deployment definition or run summary shared internally would help.
 
 ## Possible use cases to discuss
