@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Platform architecture review</title>
+<style>
+:root{--paper:#FFFFFF;--ink:#141414;--muted:#383838;--panel:#F6F6F6;--rule:#DEDEDE;--accent:#E60000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.56 system-ui,sans-serif}
+main{width:min(68rem,calc(100% - 2.5rem));margin:auto;padding:clamp(2rem,6vw,5rem) 0}
+header{max-width:48rem;margin-bottom:2rem}
+header::before{content:"";display:block;width:3rem;height:3px;background:var(--accent);margin-bottom:1.25rem}
+h1,h2{font-family:Georgia,serif;line-height:1.12;font-weight:500;letter-spacing:-.03em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);margin:0}
+h2{font-size:1.6rem;margin:0 0 .55rem}
+p{color:var(--muted);margin:.4rem 0 .8rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+section{border:1px solid var(--rule);border-radius:.75rem;padding:1.3rem}
+ul{padding-left:1.2rem;margin:.6rem 0 0}
+li+li{margin-top:.28rem}
+li::marker{color:var(--accent)}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:.19em;overflow-wrap:anywhere}
+a:hover,a:focus-visible{color:var(--accent)}
+.note{border-left:3px solid var(--accent);background:var(--panel);margin-top:1.25rem;padding:1rem 1.2rem}
+.note p:last-child{margin-bottom:0}
+footer{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1rem;font-size:.86rem}
+@media(max-width:690px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Agent Platform architecture review</h1>
+  <p>Start with the SAD, then follow the implementation references and evidence for the areas you want to review.</p>
+</header>
+<div class="grid">
+  <section aria-labelledby="architecture">
+    <h2 id="architecture">Architecture and onboarding</h2>
+    <p>Service boundaries, ownership and how teams deploy and invoke agents.</p>
+    <ul>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/agent-as-a-service-sad.html"><strong>Agent-as-a-Service SAD</strong></a></li>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/architecture-layers/index.html">Interactive architecture walkthrough</a></li>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/architecture.html">Platform and KRO architecture</a></li>
+      <li><a href="source/output/agent-platform-onboarding.html">Customer onboarding and access paths</a></li>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/index.html">Full Fieldnotes handbook</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="contracts">
+    <h2 id="contracts">Code and contracts</h2>
+    <p>Reference manifests and proposed HostedAgent tool-grant schemas.</p>
+    <ul>
+      <li><a href="read/gateway-config.html">Gateway, Istio and A2A configuration examples</a></li>
+      <li><a href="read/tool-grants.html">Tool-grant design, operation contract and schema</a></li>
+      <li><a href="https://github.com/davidmarkgardiner/kagent-public/tree/a196b93e36a7a9550270fa2ddbd0fe06726229b8">Full public-safe codebase on GitHub</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="identity">
+    <h2 id="identity">Authentication and authorisation</h2>
+    <p>Caller-to-agent access, workload identity and permissions for downstream tools.</p>
+    <ul>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/identity.html">Entra identity design</a></li>
+      <li><a href="read/gateway-authentication.html">Gateway authentication guide</a></li>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/isolation.html">Tenant isolation and policy</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="encryption">
+    <h2 id="encryption">Encryption and evidence</h2>
+    <p>Target TLS and mutual TLS flows, existing evidence and checks for the deployed environment.</p>
+    <ul>
+      <li><a href="source/work-agent-bundles/agent-traffic-encryption-review/encryption-sequences.html">Identity and encryption sequence diagrams</a> · <a href="source/work-agent-bundles/agent-traffic-encryption-review/agent-identity-and-encryption.pdf">PDF</a></li>
+      <li><a href="read/encryption-review.html">Deployed encryption verification checklist</a></li>
+      <li><a href="source/work-agent-bundles/agent-platform-mkdocs/site/evidence.html">Evidence register</a> · <a href="source/work-agent-bundles/agent-platform-mkdocs/site/labs.html">Acceptance checks</a></li>
+    </ul>
+  </section>
+</div>
+<aside class="note" aria-label="Review scope">
+  <strong>For official sign-off</strong>
+  <p>This pack contains public-safe design, reference code and lab evidence. The workplace release revision, deployed configuration, and production verification belong in the internal board pack.</p>
+</aside>
+<footer>Source copies are under <code>source/</code>. Share the entire folder to preserve offline links. <a href="https://github.com/davidmarkgardiner/kagent-public/commit/a196b93e36a7a9550270fa2ddbd0fe06726229b8">Source revision a196b93e</a>.</footer>
+</main>
+</body>
+</html>

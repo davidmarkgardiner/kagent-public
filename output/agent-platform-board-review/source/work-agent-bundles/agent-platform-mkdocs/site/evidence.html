@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deployment, consumption, isolation and delivery of the governed agent platform">
+  <title>Evidence and recent work · Agent Platform Fieldnotes</title>
+  <link rel="stylesheet" href="assets/fieldnotes.css">
+  
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('dg-docs-theme')||'paper'}catch(e){}</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to documentation</a>
+  <header class="masthead">
+    <a class="wordmark" href="index.html" aria-label="Agent Platform Fieldnotes home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h16a16 16 0 0 1 0 32H8V8Zm8 8v16h8a8 8 0 0 0 0-16h-8Z" fill="currentColor"/><path d="M28 22h12v5H28z" fill="var(--signal)"/></svg>
+      <span class="wordmark-title">Agent <strong>Platform</strong><span class="byline">deployment · identity · evidence</span></span>
+    </a>
+    <div class="masthead-actions">
+      <span class="preview-label">18 November 2026</span>
+      <button class="search-trigger" type="button" aria-label="Find a page" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><span>Find a page</span><kbd>/</kbd></button>
+      <button class="theme-trigger" type="button" aria-label="Switch to night ink" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg><span>Night ink</span></button>
+      <button class="menu-trigger" type="button" aria-controls="guide-nav" aria-expanded="false">Contents</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="guide-rail" id="guide-nav">
+      <div class="rail-title">Platform handbook</div>
+      <nav aria-label="Documentation">
+        
+        <a href="index.html" class="guide-link">Start here<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="roadmap.html" class="guide-link">Delivery roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="funding-roadmap-2027.html" class="guide-link">Proposed funding roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="achievements.html" class="guide-link">Achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="historical-achievements.html" class="guide-link">Historical achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="workflows.html" class="guide-link">Workflows built with kagent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="fortnightly-updates.html" class="guide-link">Fortnightly update template<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="direction.html" class="guide-link">North Star and delivery<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="architecture.html" class="guide-link">Platform and KRO<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="agent-as-a-service-sad.html" class="guide-link">Agent-as-a-Service SAD<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sentinel-work-agent-prompt.html" class="guide-link">Sentinel work-agent prompt<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="versions.html" class="guide-link">Versions and migration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="deploy.html" class="guide-link">Deploy an agent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="consume.html" class="guide-link">Consume agents and the crew<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="isolation.html" class="guide-link">Isolation and policy blocker<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="identity.html" class="guide-link">Entra identity<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="servicenow.html" class="guide-link">ServiceNow integration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="knowledge.html" class="guide-link">Knowledge and bounded tools<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="operations.html" class="guide-link">Operate and evaluate<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="labs.html" class="guide-link">Labs and acceptance<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="evidence.html" class="guide-link is-active" aria-current="page">Evidence and recent work<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="handoff.html" class="guide-link">Work-agent handoff and hosting<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sources.html" class="guide-link">Sources and downloads<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+      </nav>
+      <div class="rail-note"><span class="signal-square" aria-hidden="true"></span><strong>Follow the evidence.</strong><p>Historical results are dated. The new runtime and workplace controls need fresh acceptance.</p><a href="evidence.html">Read the evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div>
+      <div class="rail-imprint">AGENT / PLATFORM<br>WORK-AGENT EDITION — 2026</div>
+    </aside>
+
+    <main id="main" tabindex="-1" class="document">
+      
+      <div class="document-location"><a href="index.html">Fieldnotes</a><span aria-hidden="true">/</span><span>Evidence and recent work</span></div>
+      <article class="prose"><h1 id="evidence-and-recent-work">Evidence and recent work<a class="headerlink" href="#evidence-and-recent-work" title="Permanent link">&para;</a></h1>
+<h2 id="owner-confirmed-delivery-history">Owner-confirmed delivery history<a class="headerlink" href="#owner-confirmed-delivery-history" title="Permanent link">&para;</a></h2>
+<p>The <a href="historical-achievements.html">Q2/Q3 backfill</a> records completed capabilities confirmed by the pod lead on 18 November 2026. Those confirmations are current human evidence of completion, with approximate quarter placement; they are distinct from the technical receipts catalogued below and from new release/runtime acceptance. OC6 integration is not a blanket compliance attestation.</p>
+<p><strong>Coverage:</strong> owner-confirmed Q2/Q3 2026 achievements, plus the approximately 18 October–18 November 2026 source review and earlier reference receipts. The <a href="downloads/source-manifest.json">source manifest</a> pins the reviewed repository revision and each selected source hash. These selected documents form the platform handoff; unrelated personal reviews and private/local artifacts are excluded.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Existing evidence or design</th>
+<th>Current interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secure onboarding/KRO</td>
+<td>Classic secure composition and four-CRD design/verification</td>
+<td>Reusable contract; implementation needs 1.0 port and acceptance</td>
+</tr>
+<tr>
+<td>Tenant isolation</td>
+<td>September 38-gate classic lab suite</td>
+<td>Historical named-version proof, not new-runtime/workplace proof</td>
+</tr>
+<tr>
+<td>Entra Agent ID</td>
+<td>September AKS lab receipt and two separately owned access requests</td>
+<td>Historical identity path; renewal and receiving-workplace gates remain</td>
+</tr>
+<tr>
+<td>Runtime permissions</td>
+<td>November capability/filesystem review and bounded engineering-cluster proposal</td>
+<td>Policy blocker remains open; render/live inventory needs refresh</td>
+</tr>
+<tr>
+<td>Kyverno</td>
+<td>November lab: 34 admission cases and offline checks</td>
+<td>Historical policy coverage; new-runtime/fleet enforcement must be retested</td>
+</tr>
+<tr>
+<td>Substrate value/runtime choices</td>
+<td>October business brief and Sandbox/Substrate comparison; November Foundry discussion</td>
+<td>Architecture/decision references, with release-specific assumptions</td>
+</tr>
+<tr>
+<td>Observability and bounded tools</td>
+<td>OTel, dual-source triage lessons and PostgreSQL efficiency handoff</td>
+<td>Contracts/regressions to preserve; no automatic workplace savings claim</td>
+</tr>
+<tr>
+<td>Delivery planning</td>
+<td>Six-month draft and 17 November pod direction</td>
+<td>North Star and proposed Q4/Q1 outcomes; not committed SLOs</td>
+</tr>
+<tr>
+<td>ServiceNow ingress</td>
+<td>17 November routing/transform PoC and AKS handoff</td>
+<td>Dated older-runtime proof; 1.0 route/envelope and auth need retest</td>
+</tr>
+</tbody>
+</table>
+<h2 id="new-validation-receipt">New validation receipt<a class="headerlink" href="#new-validation-receipt" title="Permanent link">&para;</a></h2>
+<p>Read <a href="downloads/validation.json">validation.json</a> for measured checks. Release lookup, OCI chart retrieval/render and schema validation are separate from live execution. Both the matched Substrate 1.0.0 baseline and latest 1.0.1 candidate require new runtime receipts. No workplace deployment, policy exception, Entra grant or ServiceNow write was performed in this refresh.</p>
+<p>L01–L12 remain unverified for the new pairing in the intended environment. Confirm target prerequisites and collect receiving-system receipts before changing that status. Historical results retain their original scope.</p>
+<h2 id="freshness-rules">Freshness rules<a class="headerlink" href="#freshness-rules" title="Permanent link">&para;</a></h2>
+<p>Every runtime receipt records date, environment alias, exact versions/digests, scenario, command/result, backend read-back and limitations. Keep populated target evidence private, publish only sanitised summaries. Regenerate release checks at the next intentional refresh; never silently move a pin or convert an unknown result into success.</p></article>
+      <footer class="document-footer"><span>Agent Platform Fieldnotes · a governed engineering handbook</span><a href="sources.html">Files &amp; evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></footer>
+    </main>
+
+    <aside class="page-rail" aria-label="On this page">
+      <div class="rail-title">On this page</div>
+      <nav><a href="#owner-confirmed-delivery-history">Owner-confirmed delivery history</a><a href="#new-validation-receipt">New validation receipt</a><a href="#freshness-rules">Freshness rules</a></nav>
+      <div class="edition-note">Reviewed source and explicit evidence gates.<br><strong>Built for reading, testing and sharing.</strong></div>
+    </aside>
+  </div>
+
+  <dialog class="search-dialog" aria-labelledby="search-title">
+    <div class="search-dialog-top"><h2 id="search-title">Find in the fieldnotes</h2><button type="button" class="close-search" aria-label="Close search">Esc</button></div>
+    <label class="sr-only" for="fieldnotes-search">Search documentation</label><input type="search" id="fieldnotes-search" placeholder="Try Entra, YAML, or A2A…" autocomplete="off">
+    <div class="search-results" aria-live="polite"><p>Search the guide, configuration and recorded proof.</p></div>
+  </dialog>
+  <script>window.FIELDNOTES_BASE=".";</script>
+  <script src="assets/fieldnotes.js" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool-grant design and contracts</title><style>
+*{box-sizing:border-box}body{max-width:55rem;margin:auto;padding:2rem 1.25rem;color:#141414;background:#FFFFFF;font:1rem/1.58 system-ui,sans-serif}
+nav{border-bottom:1px solid #DEDEDE;padding-bottom:1rem}a{color:#141414;text-decoration-color:#E60000;text-underline-offset:.18em;overflow-wrap:anywhere}
+a:hover,a:focus-visible{color:#E60000}h1{line-height:1.1}h1::before{content:"";display:block;width:3rem;height:3px;background:#E60000;margin-bottom:1rem}
+pre{overflow:auto;padding:1rem;background:#F6F6F6;border:1px solid #DEDEDE}code{overflow-wrap:anywhere}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.45rem;border:1px solid #DEDEDE;text-align:left}
+img{max-width:100%;height:auto}li::marker{color:#E60000}
+</style></head><body><nav><a href="../index.html">Architecture review front sheet</a></nav><main><h1 id="read-only-mcp-grants-for-hostedagent">Read-only MCP grants for HostedAgent</h1>
+<p>Status: proposed contract, 21 October 2026. This directory contains a design and synthetic fixtures. It installs no CRD, controller, identity, policy or tool. The current HostedAgent profile still requires <code>toolGrantRefs: []</code>.</p>
+<p>A team requests named tools in GitLab. Platform reviewers approve the exact workload, tool contract and target scope. Agentgateway checks the authenticated caller and tool name. A fixed MCP adapter checks current approval on every call and performs only the approved reads.</p>
+<h2 id="the-owners-request">The owner's request</h2>
+<p>The existing <a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/examples/toolgrant-request.yaml">ToolGrant request fixture</a> uses <code>platform.kagent.dev/v1alpha1</code>. It requests two proposed operations from a separately reviewed catalog release:</p>
+<ul>
+<li><code>get_deployment_health(deploymentName)</code> returns deployment counts and selected condition statuses.</li>
+<li><code>list_deployment_warning_summaries(deploymentName, limit)</code> returns selected warning categories and counts.</li>
+</ul>
+<p>Both operations use one platform-bound cluster and namespace. Neither accepts a namespace, cluster, resource kind, selector, URL, command, kubeconfig, SQL or output template. These tool names describe a future adapter. They are not tools already running on the platform.</p>
+<p>A future immutable HostedAgent request would contain this fragment:</p>
+<pre><code class="language-yaml"># Proposed profile only. The current CRD/controller rejects this configuration.
+spec:
+  runtimeProfile: namespace-readonly-v1
+  toolGrantRefs:
+    - deployment-observer-v1
+</code></pre>
+<p>The new profile initially accepts one grant for the generated Agent in the same namespace. The documentation profile continues to accept none. The platform must explicitly add the new profile to the approved profile registry and installed schema. Merely permitting nonempty arrays is not sufficient.</p>
+<p>A ToolGrant is a request, including when a namespace administrator writes an <code>Approved</code> status or changes its labels. Its existence does not approve access. Namespace-local changes never create shared platform permission.</p>
+<h2 id="the-approval-contract">The approval contract</h2>
+<p>The platform reviews observed objects and creates a separate RuntimeGrantRecord in a protected platform namespace. RuntimeGrantRecord is a logical data format, not a new Kubernetes kind. The first implementation can store one record per grant in a protected ConfigMap, with one publisher owning all writes. The team cannot edit that namespace or publisher.</p>
+<p>The <a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/runtime-record.schema.json">record schema</a>, <a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/operation-contract.json">operation contract</a> and <a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/examples/runtime-record.json">synthetic staged record</a> make the required fields concrete. The record pins:</p>
+<ul>
+<li>Request namespace UID, ToolGrant UID and canonical spec SHA256.</li>
+<li>HostedAgent, generated Agent and ServiceAccount identities, plus HostedAgent and Agent spec hashes.</li>
+<li>Verified workload issuer, audience and principal, its admin trust domain, and identity/A2A proof hashes.</li>
+<li>Catalog UID/spec hash, reviewed operation contract hash, immutable adapter image and downstream identity/profile hash.</li>
+<li>Exact target cluster, namespace UID, named operations, output limits, approval provenance and mandatory validity times.</li>
+</ul>
+<p>Canonical spec hashes use UTF-8 JSON with sorted keys and separators <code>(',', ':')</code>, then SHA256. They exclude status and metadata. Object UIDs are separately pinned. Catalog and operation-contract pins describe reviewed behavior, not a <code>readOnlyHint</code> or tool-name classification alone.</p>
+<p>The initial validity ceiling is eight hours. A shorter request expiry wins. Renewals, wider scope and object replacements require a new reviewed approval ID. Record revisions advance through compare-and-swap writes. A Revoked approval ID is terminal and must never become Active again. The schema describes the record's shape. Runtime checking must additionally verify UID/hash equality, contract hashes, active state, time, current source consistency and approval provenance. The JSON fixture deliberately uses synthetic identities and digests.</p>
+<h2 id="identity-and-team-authority">Identity and team authority</h2>
+<p>The first profile authorizes a <strong>namespace administrator trust domain</strong>. A namespace administrator can run a Pod as a local ServiceAccount or copy credentials available to that namespace. Assigning a dedicated identity to an Agent does not isolate it from that administrator. The approval bounds that trust domain to its approved backend, operations and resource scope.</p>
+<p>A distinct Agent principal remains useful for ordinary workload separation and audit. A different principal must fail authorization, even with forged <code>x-agent</code>, namespace or tool-name headers. Bearer-token possession can still confer the approved access. Sender-bound replay prevention requires a separately proven mechanism.</p>
+<p>If individual Agent isolation from the team's namespace administrators is required, host the operational runtime and credential delivery in a protected platform trust domain. Do not advertise individual Agent isolation from a UID field or local ServiceAccount alone. That protected hosting mode is outside this first profile.</p>
+<p>The target must prove per-workload token acquisition, gateway audience, refresh/reconnect and authenticated A2A access to the selected Agent. An authenticated user must also be authorized for that Agent and session. Shared controller credentials and tenant-selectable authorization headers do not satisfy this proof. Native KAgent STS/header APIs are compatibility evidence only.</p>
+<h2 id="runtime-enforcement">Runtime enforcement</h2>
+<pre><code class="language-mermaid">flowchart TD
+    T[Team ToolGrant request] --&gt; R[Platform review of exact identity and scope]
+    R --&gt; P[Protected current approval record]
+    A[Authenticated KAgent workload] --&gt; G[agentgateway caller and tool checks]
+    G --&gt; M[Fixed MCP adapter]
+    P --&gt; M
+    M --&gt; K[Approved namespace through narrow backend RBAC]
+</code></pre>
+<p>The adapter admits only authenticated gateway transport and independently verifies the original signed caller credential for the agreed protected resource. Credential relay is confined to this approved gateway/adapter path. It does not forward that credential to Kubernetes or another destination. The MCP backend uses its own narrowly scoped identity for downstream reads.</p>
+<p>For each <code>tools/list</code> and <code>tools/call</code>, including calls on an existing session, the adapter reads the current protected record and required live object identities from the selected authoritative store. It compares the exact issuer/audience/principal, request and subject pins, active state, capability contract, operation and fixed scope. It does not cache successful authorization or treat session creation as authorization for later calls.</p>
+<p>The store must supply a proven current, linearizable read through every replica/cache path. A Kubernetes informer cache or eventual watch is insufficient for this decision. If the chosen API/store cannot prove that consistency, access remains disabled until the contract changes explicitly. Missing records, failed reads, identity drift, unknown time and lost protection deny access.</p>
+<p>Gateway policy narrows caller, backend and tool name. The adapter parses the closed operation schema and injects fixed target context. Backend RBAC limits the actual resource access. KAgent <code>toolNames</code>, admission and prompt instructions improve configuration and usability, but cannot replace these call-time checks. An existing session or a raw guessed MCP call must receive the same denial.</p>
+<p>The adapter dispatches native API operations without a shell. Initially its backend Role permits only <code>get</code> on <code>deployments.apps</code> and <code>list</code> on core <code>events</code> in the approved target namespace. There are no Secrets, ConfigMaps, Pod logs, exec, watch, proxy, impersonation, token requests, wildcard resources or mutation verbs. Event reads are filtered to the selected Deployment UID. The platform owns the backend, identity and ingress protection outside team authority. An editable team NetworkPolicy alone cannot prevent bypass.</p>
+<p>Health output includes the deployment name, generation/observed generation, replica counts and known condition types/statuses. Warning output maps reviewed reason codes to fixed categories, counts and times. It omits event <code>message</code>/<code>note</code>, manifests, annotations, environment values and free-form descriptions. Output remains untrusted data for the model. Unknown warning categories use a fixed <code>Other</code> value rather than returning arbitrary text.</p>
+<p>Maximums are proposed defaults: 50 entries, 512 characters per approved string field, 32 KiB for the complete serialized client-visible MCP result, and a five-second whole-call deadline. Serialization and escaping count toward the byte limit. Return explicit truncation metadata. Do not follow pages automatically or expose page tokens that reconstruct an export. Batches, watches, background tasks and streaming result bodies are excluded from the first profile.</p>
+<h2 id="activation-without-a-readiness-cycle">Activation without a readiness cycle</h2>
+<ol>
+<li>Reconcile the immutable request and grant references. Create the account and a tool-less Agent so its UIDs and identity can be observed. It may be Ready for documentation; the proposed ToolAccess condition remains false.</li>
+<li>Verify the fixed adapter, gateway policies, identity refresh, A2A access, resource scope and backend negative tests with platform test principals. Do not require the new Agent already to have working MCP access.</li>
+<li>Platform review publishes a <strong>Staged</strong> record pinned to the observed UIDs and the calculated final Agent spec hash. This state grants no tool access. The final hash is computed from the reviewed request and profile before changing the Agent.</li>
+<li>Install the generated RemoteMCPServer/tool wiring while the record remains Staged. Tool discovery may fail during this denied stage. Observe the actual Agent spec matching the approved final hash; do not wait for tool readiness here.</li>
+<li>Publish <strong>Active</strong> only after protected policy/backend installation and exact identity/spec checks. Tool discovery can now succeed. Mark ToolAccess Ready only after current wiring and protection checks. Run fresh native acceptance separately.</li>
+</ol>
+<p>No team-controlled status transition activates a record. No approval depends on an Agent being Ready before it can be authorized. Repeated reconciliation is idempotent. Partial rollout remains denied. Future implementation must keep records and generated wiring under separate writer identities.</p>
+<h2 id="expiry-revocation-and-drift">Expiry, revocation and drift</h2>
+<p>A GitLab merge requests a change. Revocation's runtime boundary is the durable transaction that sets the protected approval to Revoked or removes it. The runtime receipt identifies that commit, revision and time. Report runtime revocation only after backend-observed denial checks.</p>
+<p>A call whose linearizable authorization read begins after that transaction must deny. A call whose read began earlier may already be authorized and may dispatch after the transaction. Bind its decision to one invocation and operation. Never reuse an Allow result. Start the proposed five-second monotonic whole-call deadline before the authorization read, and recheck expiry and the deadline immediately before downstream dispatch.</p>
+<p>This bounds the earlier-read race to the remaining call deadline once implemented and proved. It is not a zero post-commit-dispatch guarantee. Reads already performed cannot be undone, and network delivery of earlier output cannot be retracted. Strict fencing or quiescence would require additional machinery and a separately reviewed contract.</p>
+<p>For both time boundaries, require measured clock uncertainty of at most two seconds. Admit only when <code>now - uncertainty &gt;= notBefore</code> and <code>now + uncertainty &lt; expiresAt</code>, at authorization and immediately before dispatch. Apply the same conservative handling to required JWT validity times. This avoids starting early or extending expiry. Unknown/excessive uncertainty or a detected clock discontinuity denies. The whole-call deadline uses monotonic time. These are design acceptance targets, not measured lab timings.</p>
+<p>Record unavailability denies every new authorization. No positive cache, stale lease or session state extends access. UID/spec mismatch, changed catalog/adapter/backend contract, deleted request, or namespace/Agent/ServiceAccount replacement denies on the next fresh decision. Catalog/contract observations must use the same current-read discipline. The record publisher never silently rebinds a same-name replacement. Gateway configuration drift cannot bypass an independently denying adapter.</p>
+<p>A request remains documentation-capable if its MCP grant expires. Unready status is an observation; the adapter's call-time denial supplies revocation. Deleting an Agent or waiting for Flux is not the revocation mechanism.</p>
+<h2 id="implementation-boundaries">Implementation boundaries</h2>
+<table>
+<thead>
+<tr>
+<th>Future location</th>
+<th>Sole responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>platform/tool-grants/contract.py</code></td>
+<td>Parse requests, reviewed capability descriptors and approval records into immutable domain types; canonical pins and closed operation schemas.</td>
+</tr>
+<tr>
+<td><code>platform/tool-grants/publish.py</code></td>
+<td>Platform-owned review/provenance checks and staged/active/revoked record transactions. It cannot infer approval from team input.</td>
+</tr>
+<tr>
+<td>Fixed MCP adapter</td>
+<td>Verify caller and current records/objects for each invocation, then run exact bounded API operations. It reads records, never writes approvals.</td>
+</tr>
+<tr>
+<td><code>platform/skills-registry/hosted/</code></td>
+<td>Explicit approved profile registry, future nonempty-reference schema/admission, staged Agent wiring and ToolAccess conditions. No automatic widening of the existing profile.</td>
+</tr>
+<tr>
+<td><code>platform/agentgateway/</code></td>
+<td>Installed-version render of authenticated target/tool policies and protected backend transport.</td>
+</tr>
+<tr>
+<td>New manual acceptance runner</td>
+<td>Raw MCP allow/deny tests followed by native KAgent proof; separate from existing skill-only and document-only evidence policies.</td>
+</tr>
+</tbody>
+</table>
+<p>The public operation is <code>authorize_and_read(verified_caller, parsed_operation, invocation_context) -&gt; BoundedResult | Denial</code>. It owns the fresh-read/dispatch boundary. Internal parsing yields immutable <code>RequestPin</code>, <code>SubjectPin</code>, <code>CallerBinding</code>, <code>CapabilityPin</code>, <code>FixedScope</code>, <code>ActiveGrant</code> and a closed operation union. An <code>ActiveGrant</code> can only be constructed after current-record checks. The team never receives a generic <code>execute(tool, arbitrary_json)</code> API as authority.</p>
+<p>Use a thin transport and a pure decision function over the verified caller, current observations, parsed operation and trusted time. Keep one checked decision for one dispatch. Do not scatter independent allow lists across Agent YAML, gateway policy and backend code; derive them from the reviewed operation contract.</p>
+<p>The content adapter keeps its current authority. It receives no grant reads, approval writes, Agent writes or Secret access. Hosted onboarding receives only the narrow reads needed for its new profile and never publishes protected approval records. The publisher and adapter use scoped record/object access; neither needs arbitrary Secret reads or cluster administrator credentials.</p>
+<h2 id="review-decision-and-remaining-proof">Review decision and remaining proof</h2>
+<p><a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/DECISION.md">DECISION.md</a> compares the two designs. The selected design keeps enforcement inside the necessary fixed adapter. It accepts a fresh authoritative-read dependency for every call, instead of adding a signing broker and residual capability lifetime. This suits the first small read-only capability. Any later cache/lease optimization must explicitly redefine stale-access and revocation semantics.</p>
+<p>Boundary Discipline puts enforcement at the gateway and adapter. Model the Domain separates an untrusted request from a verified active grant. Prove It Works requires backend-observed denial receipts before enabling the profile. These principles shaped those specific choices.</p>
+<p>Validate the local examples with the handoff's Python dependencies:</p>
+<pre><code class="language-bash">python3 -B tool-grants-design/verify-design.py
+</code></pre>
+<p>The fixture dates are fixed at 22 October 2026, with a four-hour proposed validity window. Validation does not move them forward or treat the staged example as permission. Synthetic UIDs, proof hashes and approval commit values are illustrative.</p>
+<p>The remaining work is implementation and the <a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/ACCEPTANCE.md">fresh acceptance matrix</a>. The local fixture verifier checks record/request shape and reference agreement only. It proves neither approval authority nor deployed authentication, authorization, revocation or isolation. See <a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/EVIDENCE.md">EVIDENCE.md</a> for the inspected code and current upstream documentation.</p><h2>operation-contract.json</h2><p><a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/operation-contract.json" download>Download operation-contract.json</a></p><pre><code>{
+  &quot;formatVersion&quot;: 1,
+  &quot;status&quot;: &quot;proposedSyntheticContract&quot;,
+  &quot;transport&quot;: &quot;MCP Streamable HTTP, no batches or streaming result bodies&quot;,
+  &quot;fixedTarget&quot;: &quot;Resolved exclusively from protected backend profile and approval scope; never caller arguments&quot;,
+  &quot;operations&quot;: [
+    {
+      &quot;name&quot;: &quot;get_deployment_health&quot;,
+      &quot;inputSchema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;deploymentName&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;deploymentName&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;maxLength&quot;: 253
+          }
+        }
+      },
+      &quot;outputSchema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;deploymentName&quot;,
+          &quot;generation&quot;,
+          &quot;observedGeneration&quot;,
+          &quot;desiredReplicas&quot;,
+          &quot;readyReplicas&quot;,
+          &quot;availableReplicas&quot;,
+          &quot;conditions&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;deploymentName&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;maxLength&quot;: 253
+          },
+          &quot;generation&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;observedGeneration&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;desiredReplicas&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;readyReplicas&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;availableReplicas&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 0
+          },
+          &quot;conditions&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;maxItems&quot;: 3,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;type&quot;,
+                &quot;status&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;type&quot;: {
+                  &quot;enum&quot;: [
+                    &quot;Available&quot;,
+                    &quot;Progressing&quot;,
+                    &quot;ReplicaFailure&quot;
+                  ]
+                },
+                &quot;status&quot;: {
+                  &quot;enum&quot;: [
+                    &quot;True&quot;,
+                    &quot;False&quot;,
+                    &quot;Unknown&quot;
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      &quot;apiReads&quot;: [
+        {
+          &quot;verb&quot;: &quot;get&quot;,
+          &quot;apiGroup&quot;: &quot;apps&quot;,
+          &quot;resource&quot;: &quot;deployments&quot;
+        }
+      ],
+      &quot;projection&quot;: &quot;Only fields in outputSchema. Omit message, reason, annotations, environment and full manifests.&quot;
+    },
+    {
+      &quot;name&quot;: &quot;list_deployment_warning_summaries&quot;,
+      &quot;inputSchema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;deploymentName&quot;,
+          &quot;limit&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;deploymentName&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;maxLength&quot;: 253
+          },
+          &quot;limit&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;minimum&quot;: 1,
+            &quot;maximum&quot;: 50
+          }
+        }
+      },
+      &quot;outputSchema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;additionalProperties&quot;: false,
+        &quot;required&quot;: [
+          &quot;deploymentName&quot;,
+          &quot;warnings&quot;,
+          &quot;truncated&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;deploymentName&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+            &quot;minLength&quot;: 1,
+            &quot;maxLength&quot;: 253
+          },
+          &quot;warnings&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;maxItems&quot;: 50,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;additionalProperties&quot;: false,
+              &quot;required&quot;: [
+                &quot;category&quot;,
+                &quot;count&quot;,
+                &quot;lastObservedAt&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;category&quot;: {
+                  &quot;enum&quot;: [
+                    &quot;FailedCreate&quot;,
+                    &quot;FailedScheduling&quot;,
+                    &quot;BackOff&quot;,
+                    &quot;Other&quot;
+                  ]
+                },
+                &quot;count&quot;: {
+                  &quot;type&quot;: &quot;integer&quot;,
+                  &quot;minimum&quot;: 0
+                },
+                &quot;lastObservedAt&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;format&quot;: &quot;date-time&quot;
+                }
+              }
+            }
+          },
+          &quot;truncated&quot;: {
+            &quot;type&quot;: &quot;boolean&quot;
+          }
+        }
+      },
+      &quot;apiReads&quot;: [
+        {
+          &quot;verb&quot;: &quot;get&quot;,
+          &quot;apiGroup&quot;: &quot;apps&quot;,
+          &quot;resource&quot;: &quot;deployments&quot;
+        },
+        {
+          &quot;verb&quot;: &quot;list&quot;,
+          &quot;apiGroup&quot;: &quot;&quot;,
+          &quot;resource&quot;: &quot;events&quot;
+        }
+      ],
+      &quot;projection&quot;: &quot;Server constructs involvedObject.uid selector from the observed Deployment. Map known warning reasons to category enum, all others to Other. Never return message, note or free-form reason.&quot;
+    }
+  ],
+  &quot;limits&quot;: {
+    &quot;maxRows&quot;: 50,
+    &quot;maxFieldCharacters&quot;: 512,
+    &quot;maxEnvelopeBytes&quot;: 32768,
+    &quot;wholeCallSeconds&quot;: 5,
+    &quot;maxClockUncertaintySeconds&quot;: 2
+  },
+  &quot;pagination&quot;: &quot;Read a bounded page once with explicit truncation if more exists. No caller page token or automatic continuation.&quot;
+}
+</code></pre><h2>runtime-record.schema.json</h2><p><a href="../source/work-agent-bundles/agent-platform-four-crds/tool-grants-design/runtime-record.schema.json" download>Download runtime-record.schema.json</a></p><pre><code>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;$id&quot;: &quot;https://example.invalid/design/runtime-read-grant.schema.json&quot;,
+  &quot;title&quot;: &quot;Proposed RuntimeGrantRecord data contract. Not a Kubernetes CRD.&quot;,
+  &quot;$defs&quot;: {
+    &quot;objectPin&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;name&quot;,
+        &quot;uid&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+          &quot;maxLength&quot;: 253
+        },
+        &quot;uid&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        }
+      }
+    }
+  },
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;formatVersion&quot;,
+    &quot;id&quot;,
+    &quot;revision&quot;,
+    &quot;state&quot;,
+    &quot;request&quot;,
+    &quot;subject&quot;,
+    &quot;caller&quot;,
+    &quot;capability&quot;,
+    &quot;scope&quot;,
+    &quot;operations&quot;,
+    &quot;limits&quot;,
+    &quot;notBefore&quot;,
+    &quot;expiresAt&quot;,
+    &quot;approval&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;formatVersion&quot;: {
+      &quot;const&quot;: 1
+    },
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+      &quot;maxLength&quot;: 253
+    },
+    &quot;revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;Staged&quot;,
+        &quot;Active&quot;,
+        &quot;Revoked&quot;
+      ]
+    },
+    &quot;request&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;namespace&quot;,
+        &quot;namespaceUID&quot;,
+        &quot;name&quot;,
+        &quot;uid&quot;,
+        &quot;specSha256&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;namespace&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+          &quot;maxLength&quot;: 253
+        },
+        &quot;namespaceUID&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+          &quot;maxLength&quot;: 253
+        },
+        &quot;uid&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;specSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        }
+      }
+    },
+    &quot;subject&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;namespace&quot;,
+        &quot;hostedAgent&quot;,
+        &quot;agent&quot;,
+        &quot;serviceAccount&quot;,
+        &quot;hostedSpecSha256&quot;,
+        &quot;agentSpecSha256&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;namespace&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/objectPin&quot;
+        },
+        &quot;hostedAgent&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/objectPin&quot;
+        },
+        &quot;agent&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/objectPin&quot;
+        },
+        &quot;serviceAccount&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/objectPin&quot;
+        },
+        &quot;hostedSpecSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        },
+        &quot;agentSpecSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        }
+      }
+    },
+    &quot;caller&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;issuer&quot;,
+        &quot;audience&quot;,
+        &quot;principal&quot;,
+        &quot;trustDomain&quot;,
+        &quot;mode&quot;,
+        &quot;identityProofSha256&quot;,
+        &quot;a2aProofSha256&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;issuer&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uri&quot;,
+          &quot;pattern&quot;: &quot;^https://&quot;
+        },
+        &quot;audience&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;principal&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;trustDomain&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;mode&quot;: {
+          &quot;const&quot;: &quot;namespaceAdminDomain&quot;
+        },
+        &quot;identityProofSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        },
+        &quot;a2aProofSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        }
+      }
+    },
+    &quot;capability&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;catalog&quot;,
+        &quot;operationContractSha256&quot;,
+        &quot;adapterImage&quot;,
+        &quot;backendProfileSha256&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;catalog&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;additionalProperties&quot;: false,
+          &quot;required&quot;: [
+            &quot;name&quot;,
+            &quot;uid&quot;,
+            &quot;specSha256&quot;
+          ],
+          &quot;properties&quot;: {
+            &quot;name&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;pattern&quot;: &quot;^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$&quot;,
+              &quot;maxLength&quot;: 253
+            },
+            &quot;uid&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;minLength&quot;: 1,
+              &quot;maxLength&quot;: 256
+            },
+            &quot;specSha256&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+            }
+          }
+        },
+        &quot;operationContractSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        },
+        &quot;adapterImage&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[A-Za-z0-9._:/-]+@sha256:[0-9a-f]{64}$&quot;
+        },
+        &quot;backendProfileSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        }
+      }
+    },
+    &quot;scope&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;cluster&quot;,
+        &quot;namespace&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;cluster&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;namespace&quot;: {
+          &quot;$ref&quot;: &quot;#/$defs/objectPin&quot;
+        }
+      }
+    },
+    &quot;operations&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;minItems&quot;: 1,
+      &quot;maxItems&quot;: 2,
+      &quot;uniqueItems&quot;: true,
+      &quot;items&quot;: {
+        &quot;enum&quot;: [
+          &quot;get_deployment_health&quot;,
+          &quot;list_deployment_warning_summaries&quot;
+        ]
+      }
+    },
+    &quot;limits&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;maxRows&quot;,
+        &quot;maxFieldCharacters&quot;,
+        &quot;maxEnvelopeBytes&quot;,
+        &quot;wholeCallSeconds&quot;,
+        &quot;maxClockUncertaintySeconds&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;maxRows&quot;: {
+          &quot;const&quot;: 50
+        },
+        &quot;maxFieldCharacters&quot;: {
+          &quot;const&quot;: 512
+        },
+        &quot;maxEnvelopeBytes&quot;: {
+          &quot;const&quot;: 32768
+        },
+        &quot;wholeCallSeconds&quot;: {
+          &quot;const&quot;: 5
+        },
+        &quot;maxClockUncertaintySeconds&quot;: {
+          &quot;const&quot;: 2
+        }
+      }
+    },
+    &quot;notBefore&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;expiresAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;approval&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;gitCommit&quot;,
+        &quot;reviewerRef&quot;,
+        &quot;receiptSha256&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;gitCommit&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{40}$&quot;
+        },
+        &quot;reviewerRef&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;minLength&quot;: 1,
+          &quot;maxLength&quot;: 256
+        },
+        &quot;receiptSha256&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        }
+      }
+    }
+  }
+}
+</code></pre></main></body></html>

@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway configuration examples</title><style>
+*{box-sizing:border-box}body{max-width:55rem;margin:auto;padding:2rem 1.25rem;color:#141414;background:#FFFFFF;font:1rem/1.58 system-ui,sans-serif}
+nav{border-bottom:1px solid #DEDEDE;padding-bottom:1rem}a{color:#141414;text-decoration-color:#E60000;text-underline-offset:.18em;overflow-wrap:anywhere}
+a:hover,a:focus-visible{color:#E60000}h1{line-height:1.1}h1::before{content:"";display:block;width:3rem;height:3px;background:#E60000;margin-bottom:1rem}
+pre{overflow:auto;padding:1rem;background:#F6F6F6;border:1px solid #DEDEDE}code{overflow-wrap:anywhere}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.45rem;border:1px solid #DEDEDE;text-align:left}
+img{max-width:100%;height:auto}li::marker{color:#E60000}
+</style></head><body><nav><a href="../index.html">Architecture review front sheet</a></nav><main><h1>Gateway configuration examples</h1><p>Public reference manifests for review. Confirm the deployed version and configuration in the workplace repository.</p><h2>authentication-policy.yaml</h2><p><a href="../source/platform/agentgateway/authentication-policy.yaml" download>Download authentication-policy.yaml</a></p><pre><code># Example only. Replace all {{PLACEHOLDER}} values before applying.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agent-jwt-auth
+  namespace: agentgateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: &quot;https://login.microsoftonline.com/{{TENANT_ID}}/v2.0&quot;
+          audiences:
+            - &quot;api://{{AGENTGATEWAY_APP_ID}}&quot;
+          jwks:
+            remote:
+              jwksPath: &quot;/common/discovery/v2.0/keys&quot;
+              cacheDuration: &quot;5m&quot;
+              backendRef:
+                group: &quot;&quot;
+                kind: Service
+                name: oidc-proxy
+                namespace: agentgateway-system
+                port: 443
+</code></pre><h2>gateway-resources.yaml</h2><p><a href="../source/platform/agentgateway/gateway-resources.yaml" download>Download gateway-resources.yaml</a></p><pre><code># agentgateway — Gateway API resources
+#
+# DEPLOY ON: management cluster
+#
+# GatewayClass controllerName: agentgateway.dev/agentgateway  (vs kgateway.dev/kgateway)
+# Gateway listener port 80 (HTTP within cluster, Istio mTLS handles transport security)
+#
+# Routes:
+#   /openai/v1/*  → kubeai-backend   (local KubeAI models via AgentgatewayBackend)
+#   /azure/v1/*   → azure-openai-backend (Azure OpenAI via UAMI)
+#
+# Apply:
+#   kubectl apply -f gateway-resources.yaml
+#
+# Verify:
+#   kubectl get gateway -n agentgateway-system
+#   kubectl get httproute -n agentgateway-system
+# ---
+
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: agentgateway
+spec:
+  controllerName: agentgateway.dev/agentgateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: ai-gateway
+  namespace: agentgateway-system
+  labels:
+    app: agentgateway
+spec:
+  gatewayClassName: agentgateway
+  listeners:
+    - name: ai-proxy
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+---
+# Allow agentgateway-system to route to kubeai service cross-namespace
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-agentgateway-to-kubeai
+  namespace: kubeai
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: agentgateway-system
+  to:
+    - group: &quot;&quot;
+      kind: Service
+---
+# Route /openai/v1/* → KubeAI local models (via AgentgatewayBackend)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kubeai-route
+  namespace: agentgateway-system
+spec:
+  parentRefs:
+    - name: ai-gateway
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /openai/v1
+      backendRefs:
+        - name: kubeai-backend
+          namespace: agentgateway-system
+          group: agentgateway.dev
+          kind: AgentgatewayBackend
+---
+# Route /azure/v1/* → Azure OpenAI (via AgentgatewayBackend with UAMI)
+# Path rewritten to /openai/v1 before hitting Azure OpenAI
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: azure-openai-route
+  namespace: agentgateway-system
+spec:
+  parentRefs:
+    - name: ai-gateway
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /azure/v1
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /openai/v1
+      backendRefs:
+        - name: azure-openai-backend
+          namespace: agentgateway-system
+          group: agentgateway.dev
+          kind: AgentgatewayBackend
+</code></pre><h2>istio-authorization-policy.yaml</h2><p><a href="../source/platform/agentgateway/istio-authorization-policy.yaml" download>Download istio-authorization-policy.yaml</a></p><pre><code># Istio AuthorizationPolicy — restrict who can call agentgateway
+#
+# DEPLOY ON: management cluster
+#
+# Scenario: worker clusters are in separate Istio meshes (default for AKS
+# Istio add-on). Worker kagent calls in as an external HTTPS client, so
+# mTLS ServiceAccount principals from the worker cluster are NOT visible
+# here — they get stripped at the ingress.
+#
+# Three realistic authz layers, in order of increasing strength:
+#   (1) Source IP range      — worker cluster egress must come from a known CIDR
+#   (2) API key / Bearer     — kagent sends a shared secret via header
+#   (3) JWT validation       — kagent sends a signed token (AzureAD, etc.)
+#
+# This file sets up (1) by default. Layers (2) and (3) are commented-out
+# snippets you can enable by uncommenting + adding the matching kagent
+# ModelConfig change.
+#
+# Apply:
+#   kubectl apply -f istio-authorization-policy.yaml
+#
+# Verify:
+#   kubectl get authorizationpolicy -n agentgateway-system
+# ---
+
+# ─── Layer 1: source IP allow-list ────────────────────────────────────────────
+# Allows traffic only from known worker cluster egress CIDR(s).
+#
+# Find the egress IP(s) your worker cluster uses to reach the management cluster:
+#   - AKS with default outbound: the AKS cluster&#x27;s outbound public IP
+#       az aks show --name &lt;worker&gt; --resource-group &lt;rg&gt; \
+#         --query networkProfile.loadBalancerProfile.effectiveOutboundIPs -o tsv
+#   - AKS with user-defined routing / NAT gateway: the NAT GW / FW public IP
+#   - Private clusters over VNet peering: the worker cluster&#x27;s pod CIDR
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: agentgateway-allow-known-egress
+  namespace: agentgateway-system
+spec:
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-class-name: agentgateway
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            # Allow-list of worker-cluster egress IPs / CIDRs
+            remoteIpBlocks:
+              - &quot;REPLACE_WITH_WORKER_EGRESS_CIDR&quot;     # e.g. 20.1.2.3/32 or 10.100.0.0/16
+              # - &quot;OTHER_WORKER_EGRESS_CIDR&quot;
+      to:
+        - operation:
+            methods: [&quot;POST&quot;, &quot;GET&quot;]
+            paths:
+              - &quot;/openai/v1/*&quot;
+              - &quot;/azure/v1/*&quot;
+              - &quot;/qwen/v1/*&quot;
+              # MVP demo paths — keep in sync with the four-PR demo set:
+              - &quot;/llm/v1/*&quot;              # PR 2 — failover endpoint
+              - &quot;/openapi-mcp/argo*&quot;     # PR 3 — Argo MCP route (currently blocked by CRD)
+              - &quot;/a2a/fleet/*&quot;           # PR 4 — cross-cluster A2A escalation
+---
+# Default DENY — anything that didn&#x27;t match the ALLOW above is rejected
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: agentgateway-default-deny
+  namespace: agentgateway-system
+spec:
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-class-name: agentgateway
+  action: DENY
+  rules:
+    - to:
+        - operation:
+            paths: [&quot;*&quot;]
+
+# ─── Layer 2 (OPTIONAL): require a shared API key header ──────────────────────
+# Uncomment and apply AFTER you&#x27;ve:
+#   1. Stored a random shared secret in a Kubernetes Secret on the mgmt cluster
+#   2. Provisioned the same secret on the worker cluster
+#   3. Configured kagent ModelConfig to send it via extraHeaders
+#
+# ---
+# apiVersion: security.istio.io/v1
+# kind: AuthorizationPolicy
+# metadata:
+#   name: agentgateway-require-api-key
+#   namespace: agentgateway-system
+# spec:
+#   selector:
+#     matchLabels:
+#       gateway.networking.k8s.io/gateway-class-name: agentgateway
+#   action: DENY
+#   rules:
+#     - to:
+#         - operation:
+#             paths: [&quot;/openai/v1/*&quot;, &quot;/azure/v1/*&quot;, &quot;/qwen/v1/*&quot;,
+#                     &quot;/llm/v1/*&quot;, &quot;/openapi-mcp/argo*&quot;, &quot;/a2a/fleet/*&quot;]
+#       when:
+#         - key: request.headers[x-platform-key]
+#           notValues: [&quot;&lt;your-shared-secret&gt;&quot;]
+
+# ─── Layer 3 (OPTIONAL): JWT validation from AzureAD ─────────────────────────
+# Strongest option — kagent gets a JWT from AzureAD (same UAMI pattern used
+# for Azure OpenAI), sends it as Authorization: Bearer, agentgateway&#x27;s Istio
+# sidecar validates the JWT before traffic reaches the gateway.
+#
+# Requires a RequestAuthentication resource on top of the AuthorizationPolicy.
+# See: https://istio.io/latest/docs/tasks/security/authentication/authn-policy/
+# ---
+# apiVersion: security.istio.io/v1
+# kind: RequestAuthentication
+# metadata:
+#   name: agentgateway-jwt
+#   namespace: agentgateway-system
+# spec:
+#   selector:
+#     matchLabels:
+#       gateway.networking.k8s.io/gateway-class-name: agentgateway
+#   jwtRules:
+#     - issuer: &quot;https://sts.windows.net/&lt;TENANT_ID&gt;/&quot;
+#       jwksUri: &quot;https://login.microsoftonline.com/&lt;TENANT_ID&gt;/discovery/v2.0/keys&quot;
+#       audiences:
+#         - &quot;api://&lt;agentgateway-app-id&gt;&quot;
+# ---
+# apiVersion: security.istio.io/v1
+# kind: AuthorizationPolicy
+# metadata:
+#   name: agentgateway-require-jwt
+#   namespace: agentgateway-system
+# spec:
+#   selector:
+#     matchLabels:
+#       gateway.networking.k8s.io/gateway-class-name: agentgateway
+#   action: DENY
+#   rules:
+#     - to:
+#         - operation:
+#             paths: [&quot;/openai/v1/*&quot;, &quot;/azure/v1/*&quot;, &quot;/qwen/v1/*&quot;,
+#                     &quot;/llm/v1/*&quot;, &quot;/openapi-mcp/argo*&quot;, &quot;/a2a/fleet/*&quot;]
+#       when:
+#         - key: request.auth.principal
+#           values: [&quot;&quot;]     # no valid principal = no JWT present = deny
+</code></pre><h2>istio-virtualservice.yaml</h2><p><a href="../source/platform/agentgateway/istio-virtualservice.yaml" download>Download istio-virtualservice.yaml</a></p><pre><code># Istio VirtualService — expose agentgateway via a SHARED wildcard Istio Gateway
+#
+# DEPLOY ON: management cluster
+#
+# Scenario: worker clusters and management cluster are each running their own
+# Istio mesh (typical for AKS Istio add-on — each AKS cluster is a separate
+# mesh by default). Worker kagent calls agentgateway as an EXTERNAL HTTPS
+# endpoint rather than through the mesh.
+#
+# Path:
+#   kagent (worker cluster, separate mesh)
+#     ↓  HTTPS to public/private hostname
+#   mgmt cluster Istio ingress gateway (terminates TLS using wildcard cert)
+#     ↓  routed by Gateway + VirtualService
+#   agentgateway-system/ai-gateway Service
+#     ↓
+#   agentgateway data-plane
+#
+# What you need BEFORE applying this file:
+#   1. A shared Istio wildcard Gateway already installed in istio-system,
+#      with a valid TLS cert for *.&lt;your-domain&gt;
+#   2. Network reachability from the worker cluster to the mgmt cluster&#x27;s
+#      Istio ingress LB (VNet peering, Private Link, or public internet)
+#   3. A specific hostname picked under the wildcard that you&#x27;ll use as
+#      the kagent ModelConfig baseUrl
+#
+# ─── Discover your existing wildcard Gateway ───
+#
+#   # List Istio Gateways with wildcard hosts
+#   kubectl get gateway.networking.istio.io -A \
+#     -o jsonpath=&#x27;{range .items[*]}{.metadata.namespace}/{.metadata.name}{&quot;\t&quot;}{.spec.servers[*].hosts}{&quot;\n&quot;}{end}&#x27; \
+#     | grep &#x27;\*&#x27;
+#
+#   # Find the ingress gateway Service (the LB worker clusters will hit)
+#   kubectl get svc -n aks-istio-ingress           # AKS Istio addon default
+#   kubectl get svc -n istio-system -l istio=ingressgateway   # standard Istio
+#
+# Substitute these values in this file:
+#   &lt;SHARED_GATEWAY_NS&gt;    — namespace of the existing Gateway
+#                             (AKS addon: typically `aks-istio-ingress`)
+#   &lt;SHARED_GATEWAY_NAME&gt;  — name of the existing Gateway
+#   &lt;AGENTGATEWAY_HOST&gt;    — the specific host under the wildcard
+#                             e.g. agentgateway.internal.example.com
+# ---
+
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: agentgateway-vs
+  namespace: agentgateway-system
+spec:
+  hosts:
+    - &quot;REPLACE_WITH_AGENTGATEWAY_HOST&quot;    # e.g. agentgateway.internal.example.com
+
+  # Attach ONLY to the shared ingress Gateway — not `mesh`.
+  # `mesh` would only work if the worker cluster were in the same Istio mesh,
+  # which is not the case with default AKS Istio add-on across clusters.
+  gateways:
+    - REPLACE_WITH_SHARED_GATEWAY_NS/REPLACE_WITH_SHARED_GATEWAY_NAME
+
+  http:
+    # Match the exposed paths so only AI traffic is routed here.
+    - match:
+        - uri: { prefix: /openai/v1 }
+        - uri: { prefix: /azure/v1 }
+        - uri: { prefix: /qwen/v1 }
+      route:
+        - destination:
+            host: ai-gateway.agentgateway-system.svc.cluster.local
+            port:
+              number: 80
+      timeout: 125s
+      retries:
+        attempts: 3
+        perTryTimeout: 40s
+        retryOn: 5xx,reset,connect-failure,refused-stream
+</code></pre><h2>networkpolicy.yaml</h2><p><a href="../source/platform/agentgateway/networkpolicy.yaml" download>Download networkpolicy.yaml</a></p><pre><code># NetworkPolicy — restrict traffic in/out of agentgateway-system
+#
+# DEPLOY ON: management cluster
+#
+# Two policies:
+#   1. agentgateway-ingress — who can call the gateway
+#   2. agentgateway-egress  — what the gateway can call out to
+#
+# Ingress is restricted to:
+#   - istio-system (Istio ingress gateway — for cross-cluster kagent traffic)
+#   - agentgateway-system itself (self-traffic for control plane)
+#
+# Egress allows:
+#   - kubeai namespace (to reach KubeAI models)
+#   - DNS (kube-system CoreDNS)
+#   - Azure OpenAI via the Istio egress gateway or direct HTTPS (443)
+#
+# Apply:
+#   kubectl apply -f networkpolicy.yaml
+# ---
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentgateway-ingress
+  namespace: agentgateway-system
+spec:
+  podSelector:
+    matchLabels:
+      app: agentgateway
+  policyTypes:
+    - Ingress
+  ingress:
+    # Allow Istio ingress gateway to reach agentgateway (cross-cluster kagent traffic)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+      ports:
+        - protocol: TCP
+          port: 80
+    # Allow health/metrics scraping from monitoring namespace (Prometheus/Alloy)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 80
+    # Allow self-traffic within agentgateway-system (for control plane)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agentgateway-system
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentgateway-egress
+  namespace: agentgateway-system
+spec:
+  podSelector:
+    matchLabels:
+      app: agentgateway
+  policyTypes:
+    - Egress
+  egress:
+    # DNS resolution
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # KubeAI backend
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubeai
+      ports:
+        - protocol: TCP
+          port: 80
+    # Azure OpenAI (HTTPS to Azure public endpoints)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+    # Kubernetes API (for UAMI token fetch via IMDS / workload identity)
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.254/32   # IMDS endpoint
+      ports:
+        - protocol: TCP
+          port: 80
+</code></pre><h2>policy-a2a-fleet-agent.yaml</h2><p><a href="../source/platform/agentgateway/policy-a2a-fleet-agent.yaml" download>Download policy-a2a-fleet-agent.yaml</a></p><pre><code># AgentgatewayPolicy — rate limit + timeout for worker-to-management A2A.
+#
+# DEPLOY ON: management cluster
+#
+# Plan-B variant. PR 0 against `proxmox-k8s` (2026-05-14) confirmed the
+# installed CRD does NOT support `AgentgatewayPolicy.spec.backend.a2a`,
+# so the gateway-side CEL identity check is unavailable here. Identity
+# is enforced upstream at the Istio AuthorizationPolicy layer (see
+# `istio-authorization-policy.yaml`). This policy keeps what IS
+# supported and useful at the gateway: rate limiting and request
+# timeout for the cross-cluster escalation path.
+#
+# When a future agentgateway release ships `backend.a2a.authorization`,
+# add a CEL `matchExpressions` clause here checking
+# `x-kagent-cluster` + `x-kagent-agent` as defense-in-depth on top of
+# the Istio identity gate.
+#
+# Apply:
+#   kubectl apply --dry-run=server -f policy-a2a-fleet-agent.yaml
+#   kubectl apply -f policy-a2a-fleet-agent.yaml
+# ---
+
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: a2a-fleet-policy
+  namespace: agentgateway-system
+  labels:
+    app.kubernetes.io/part-of: agentgateway
+    demo: a2a-fleet
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: a2a-fleet-route
+  traffic:
+    # Cross-cluster escalation should be rare; keep the budget tight.
+    rateLimit:
+      local:
+        - requests: 2
+          unit: Seconds
+          burst: 5
+    # A2A request/response cycles can be long-running. Match kagent&#x27;s
+    # timeout floor (≥120s mentioned in README troubleshooting Layer 2).
+    # CRD shape on v1alpha1: `traffic.timeouts.request`.
+    timeouts:
+      request: &quot;120s&quot;
+</code></pre><h2>route-a2a-fleet-agent.yaml</h2><p><a href="../source/platform/agentgateway/route-a2a-fleet-agent.yaml" download>Download route-a2a-fleet-agent.yaml</a></p><pre><code># HTTPRoute — `/a2a/fleet/` on the agentgateway → kagent controller A2A
+# endpoint for the chosen fleet/incident agent.
+#
+# DEPLOY ON: management cluster
+#
+# Plan-B variant (see service-a2a-fleet-agent.yaml header for why). The
+# route is a plain HTTP route with a URL rewrite; agentgateway provides
+# rate limiting and observability, and the kagent controller handles
+# JSON-RPC A2A as usual.
+#
+# Worker-cluster agents call:
+#   https://agentgateway.&lt;wildcard-domain&gt;/a2a/fleet/
+# This route rewrites the path to:
+#   /api/a2a/kagent/&lt;fleet-agent-name&gt;/
+# preserving the trailing slash (kagent A2A URLs require it).
+#
+# Pre-reqs:
+#   - service-a2a-fleet-agent.yaml (ReferenceGrant) applied.
+#   - The chosen fleet/incident agent exists in `kagent` namespace.
+#     On proxmox-k8s (2026-05-14), real candidates are
+#     `sre-triage-agent` and `sre-remediation-agent`.
+#   - parentRefs.name matches the actual Gateway in
+#     `agentgateway-system`. On proxmox-k8s this is `agent-gw`, not
+#     `ai-gateway` — see DEMO-SCHEMA-GATE.md Inventory caveat 1.
+#
+# Apply:
+#   kubectl apply --dry-run=server -f route-a2a-fleet-agent.yaml
+#   kubectl apply -f route-a2a-fleet-agent.yaml
+# ---
+
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: a2a-fleet-route
+  namespace: agentgateway-system
+  labels:
+    app.kubernetes.io/part-of: agentgateway
+    demo: a2a-fleet
+spec:
+  parentRefs:
+    - name: ai-gateway          # OVERRIDE to `agent-gw` on proxmox-k8s
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /a2a/fleet/
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              # Incoming /a2a/fleet/ → /api/a2a/kagent/&lt;fleet-agent-name&gt;/
+              # Incoming /a2a/fleet/foo → /api/a2a/kagent/&lt;fleet-agent-name&gt;/foo
+              replacePrefixMatch: /api/a2a/kagent/REPLACE_WITH_FLEET_AGENT_NAME/
+      backendRefs:
+        - name: kagent-controller
+          namespace: kagent
+          port: 8083
+</code></pre></main></body></html>

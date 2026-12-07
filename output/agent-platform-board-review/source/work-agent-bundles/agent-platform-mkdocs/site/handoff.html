@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deployment, consumption, isolation and delivery of the governed agent platform">
+  <title>Work-agent handoff and hosting · Agent Platform Fieldnotes</title>
+  <link rel="stylesheet" href="assets/fieldnotes.css">
+  
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('dg-docs-theme')||'paper'}catch(e){}</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to documentation</a>
+  <header class="masthead">
+    <a class="wordmark" href="index.html" aria-label="Agent Platform Fieldnotes home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h16a16 16 0 0 1 0 32H8V8Zm8 8v16h8a8 8 0 0 0 0-16h-8Z" fill="currentColor"/><path d="M28 22h12v5H28z" fill="var(--signal)"/></svg>
+      <span class="wordmark-title">Agent <strong>Platform</strong><span class="byline">deployment · identity · evidence</span></span>
+    </a>
+    <div class="masthead-actions">
+      <span class="preview-label">18 November 2026</span>
+      <button class="search-trigger" type="button" aria-label="Find a page" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><span>Find a page</span><kbd>/</kbd></button>
+      <button class="theme-trigger" type="button" aria-label="Switch to night ink" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg><span>Night ink</span></button>
+      <button class="menu-trigger" type="button" aria-controls="guide-nav" aria-expanded="false">Contents</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="guide-rail" id="guide-nav">
+      <div class="rail-title">Platform handbook</div>
+      <nav aria-label="Documentation">
+        
+        <a href="index.html" class="guide-link">Start here<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="roadmap.html" class="guide-link">Delivery roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="funding-roadmap-2027.html" class="guide-link">Proposed funding roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="achievements.html" class="guide-link">Achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="historical-achievements.html" class="guide-link">Historical achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="workflows.html" class="guide-link">Workflows built with kagent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="fortnightly-updates.html" class="guide-link">Fortnightly update template<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="direction.html" class="guide-link">North Star and delivery<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="architecture.html" class="guide-link">Platform and KRO<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="agent-as-a-service-sad.html" class="guide-link">Agent-as-a-Service SAD<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sentinel-work-agent-prompt.html" class="guide-link">Sentinel work-agent prompt<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="versions.html" class="guide-link">Versions and migration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="deploy.html" class="guide-link">Deploy an agent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="consume.html" class="guide-link">Consume agents and the crew<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="isolation.html" class="guide-link">Isolation and policy blocker<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="identity.html" class="guide-link">Entra identity<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="servicenow.html" class="guide-link">ServiceNow integration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="knowledge.html" class="guide-link">Knowledge and bounded tools<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="operations.html" class="guide-link">Operate and evaluate<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="labs.html" class="guide-link">Labs and acceptance<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="evidence.html" class="guide-link">Evidence and recent work<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="handoff.html" class="guide-link is-active" aria-current="page">Work-agent handoff and hosting<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sources.html" class="guide-link">Sources and downloads<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+      </nav>
+      <div class="rail-note"><span class="signal-square" aria-hidden="true"></span><strong>Follow the evidence.</strong><p>Historical results are dated. The new runtime and workplace controls need fresh acceptance.</p><a href="evidence.html">Read the evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div>
+      <div class="rail-imprint">AGENT / PLATFORM<br>WORK-AGENT EDITION — 2026</div>
+    </aside>
+
+    <main id="main" tabindex="-1" class="document">
+      
+      <div class="document-location"><a href="index.html">Fieldnotes</a><span aria-hidden="true">/</span><span>Work-agent handoff and hosting</span></div>
+      <article class="prose"><h1 id="work-agent-handoff-and-hosting">Work-agent handoff and hosting<a class="headerlink" href="#work-agent-handoff-and-hosting" title="Permanent link">&para;</a></h1>
+<p>Copy the <strong>whole <code>agent-platform-mkdocs</code> folder</strong>. It includes source pages, theme assets, requirements, build configuration, source/release manifests, lab assets and an exact <a href="downloads/WORK-AGENT-PROMPT.md.txt">work-agent prompt</a>. The site builds independently of the parent repo.</p>
+<h2 id="build-and-preview">Build and preview<a class="headerlink" href="#build-and-preview" title="Permanent link">&para;</a></h2>
+<p>Run from this folder using Python 3.11+ and an approved package source:</p>
+<pre><code class="language-bash">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/sync_assets.py --check
+.venv/bin/python scripts/build_docs.py
+.venv/bin/python -m mkdocs serve --dev-addr 127.0.0.1:8000
+</code></pre>
+<p>Browse http://127.0.0.1:8000/ . <code>use_directory_urls: false</code> also supports opening <code>site/index.html</code>; use HTTP for reliable search. The theme uses system fonts and bundled assets and no CDN/Mermaid renderer. Text diagrams remain readable offline.</p>
+<h2 id="source-of-truth">Source of truth<a class="headerlink" href="#source-of-truth" title="Permanent link">&para;</a></h2>
+<p>Edit current guidance in <code>docs/*.md</code>. Maintain the lab in <code>labs/</code>, release lock in <code>versions.lock.json</code> and local receipts in <code>evidence/validation.json</code>. Run <code>python scripts/sync_assets.py</code> after changing source downloads; <code>--check</code> fails on stale copies. Do not edit <code>docs/downloads/</code> directly. Historical monorepo sources remain authoritative for their original dated evidence; the manifest lists immutable URLs and SHA-256 hashes rather than copying obsolete instructions into current pages.</p>
+<p>At the work end, fork/adopt this project into the approved documentation repository and replace public references with access-controlled internal sources where appropriate. Keep workplace values and private receipts separate from the public source tree. Reuse installed object names, approved routes, grants, ownership and delivery process during adaptation.</p>
+<h2 id="host-through-the-existing-delivery-path">Host through the existing delivery path<a class="headerlink" href="#host-through-the-existing-delivery-path" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Choose the approved internal static web service, domain/subpath, TLS/access policy, documentation owner and update repository.</li>
+<li>In CI, install pinned requirements from the approved mirror, check asset freshness, build with <code>--strict</code>, scan the source and retain the built <code>site/</code> as the review artifact.</li>
+<li>Test a staged artifact at its actual subpath: navigation, local assets, search, code/table layout and real downloads on desktop/mobile.</li>
+<li>Configure the approved publisher or Flux-managed static server to serve that artifact after normal review. Keep a previous artifact for rollback and verify the published commit/version.</li>
+<li>Check the hosted URL with the intended authorised user and an unauthorised request where access protection is required. Static hosting provides no authentication by itself.</li>
+</ol>
+<p>These steps are the hosting handoff, not an executed deployment. No public Pages/domain is assumed. A source handoff or local build is not a hosted workplace site.</p>
+<h2 id="receiving-agent-completion-contract">Receiving-agent completion contract<a class="headerlink" href="#receiving-agent-completion-contract" title="Permanent link">&para;</a></h2>
+<p>Return the build receipt, source commit, dependency/release pins, link/download checks, selected lab preflight and exact remaining gates. For live work, return the accepted L01–L12 receipts and approved policy/identity changes. Label proposals, renders, old receipts and new target proof separately. Stop dependent runtime rollout on the policy blocker while continuing documentation and offline checks.</p>
+<p>The stakeholder roadmap and achievements are generated from <code>delivery/roadmap.yml</code> and <code>delivery/updates.yml</code>. Edit those sources, run <code>scripts/render_delivery.py</code>, then <code>scripts/sync_assets.py</code>. <code>scripts/build_docs.py</code> checks freshness before the strict build. Publish an accepted update every two weeks using <code>delivery/update-template.yml</code>; retain the evidence scope and published history.</p>
+<p>The delivery calendar runs left to right across month columns, with Agents, MCP/Skills Tools and Governance lanes. See <code>AGENTS.md</code> for the update-on-commit contract. Repository guards and portable CI source are included; remote execution and branch protection are not claimed.</p></article>
+      <footer class="document-footer"><span>Agent Platform Fieldnotes · a governed engineering handbook</span><a href="sources.html">Files &amp; evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></footer>
+    </main>
+
+    <aside class="page-rail" aria-label="On this page">
+      <div class="rail-title">On this page</div>
+      <nav><a href="#build-and-preview">Build and preview</a><a href="#source-of-truth">Source of truth</a><a href="#host-through-the-existing-delivery-path">Host through the existing delivery path</a><a href="#receiving-agent-completion-contract">Receiving-agent completion contract</a></nav>
+      <div class="edition-note">Reviewed source and explicit evidence gates.<br><strong>Built for reading, testing and sharing.</strong></div>
+    </aside>
+  </div>
+
+  <dialog class="search-dialog" aria-labelledby="search-title">
+    <div class="search-dialog-top"><h2 id="search-title">Find in the fieldnotes</h2><button type="button" class="close-search" aria-label="Close search">Esc</button></div>
+    <label class="sr-only" for="fieldnotes-search">Search documentation</label><input type="search" id="fieldnotes-search" placeholder="Try Entra, YAML, or A2A…" autocomplete="off">
+    <div class="search-results" aria-live="polite"><p>Search the guide, configuration and recorded proof.</p></div>
+  </dialog>
+  <script>window.FIELDNOTES_BASE=".";</script>
+  <script src="assets/fieldnotes.js" defer></script>
+  
+</body>
+</html>

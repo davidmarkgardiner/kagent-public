@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deployment, consumption, isolation and delivery of the governed agent platform">
+  <title>Consume agents and the crew · Agent Platform Fieldnotes</title>
+  <link rel="stylesheet" href="assets/fieldnotes.css">
+  
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('dg-docs-theme')||'paper'}catch(e){}</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to documentation</a>
+  <header class="masthead">
+    <a class="wordmark" href="index.html" aria-label="Agent Platform Fieldnotes home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h16a16 16 0 0 1 0 32H8V8Zm8 8v16h8a8 8 0 0 0 0-16h-8Z" fill="currentColor"/><path d="M28 22h12v5H28z" fill="var(--signal)"/></svg>
+      <span class="wordmark-title">Agent <strong>Platform</strong><span class="byline">deployment · identity · evidence</span></span>
+    </a>
+    <div class="masthead-actions">
+      <span class="preview-label">18 November 2026</span>
+      <button class="search-trigger" type="button" aria-label="Find a page" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><span>Find a page</span><kbd>/</kbd></button>
+      <button class="theme-trigger" type="button" aria-label="Switch to night ink" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg><span>Night ink</span></button>
+      <button class="menu-trigger" type="button" aria-controls="guide-nav" aria-expanded="false">Contents</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="guide-rail" id="guide-nav">
+      <div class="rail-title">Platform handbook</div>
+      <nav aria-label="Documentation">
+        
+        <a href="index.html" class="guide-link">Start here<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="roadmap.html" class="guide-link">Delivery roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="funding-roadmap-2027.html" class="guide-link">Proposed funding roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="achievements.html" class="guide-link">Achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="historical-achievements.html" class="guide-link">Historical achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="workflows.html" class="guide-link">Workflows built with kagent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="fortnightly-updates.html" class="guide-link">Fortnightly update template<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="direction.html" class="guide-link">North Star and delivery<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="architecture.html" class="guide-link">Platform and KRO<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="agent-as-a-service-sad.html" class="guide-link">Agent-as-a-Service SAD<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sentinel-work-agent-prompt.html" class="guide-link">Sentinel work-agent prompt<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="versions.html" class="guide-link">Versions and migration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="deploy.html" class="guide-link">Deploy an agent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="consume.html" class="guide-link is-active" aria-current="page">Consume agents and the crew<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="isolation.html" class="guide-link">Isolation and policy blocker<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="identity.html" class="guide-link">Entra identity<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="servicenow.html" class="guide-link">ServiceNow integration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="knowledge.html" class="guide-link">Knowledge and bounded tools<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="operations.html" class="guide-link">Operate and evaluate<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="labs.html" class="guide-link">Labs and acceptance<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="evidence.html" class="guide-link">Evidence and recent work<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="handoff.html" class="guide-link">Work-agent handoff and hosting<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sources.html" class="guide-link">Sources and downloads<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+      </nav>
+      <div class="rail-note"><span class="signal-square" aria-hidden="true"></span><strong>Follow the evidence.</strong><p>Historical results are dated. The new runtime and workplace controls need fresh acceptance.</p><a href="evidence.html">Read the evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div>
+      <div class="rail-imprint">AGENT / PLATFORM<br>WORK-AGENT EDITION — 2026</div>
+    </aside>
+
+    <main id="main" tabindex="-1" class="document">
+      
+      <div class="document-location"><a href="index.html">Fieldnotes</a><span aria-hidden="true">/</span><span>Consume agents and the crew</span></div>
+      <article class="prose"><h1 id="consume-agents-and-the-specialist-crew">Consume agents and the specialist crew<a class="headerlink" href="#consume-agents-and-the-specialist-crew" title="Permanent link">&para;</a></h1>
+<h2 id="existing-agents-and-current-acceptance">Existing agents and current acceptance<a class="headerlink" href="#existing-agents-and-current-acceptance" title="Permanent link">&para;</a></h2>
+<p>Task-specific specialist agents and the triage system are confirmed delivered by the pod lead. The <a href="historical-achievements.html">historical record</a> captures that capability; the following runtime/tool gates apply to new releases and expanded profiles. Existing delivery is not reset to planned because a new-release test remains open.</p>
+<h2 id="choose-the-entry-point">Choose the entry point<a class="headerlink" href="#choose-the-entry-point" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Consumer</th>
+<th>Contract</th>
+<th>Session/lifecycle owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRE or application chat</td>
+<td>Authenticated UI/API invokes a named Agent</td>
+<td>Chat application with user-scoped access</td>
+</tr>
+<tr>
+<td>ServiceNow event</td>
+<td>Validated incident -&gt; durable workflow -&gt; gateway -&gt; Agent</td>
+<td>Incident workflow, with dedupe/retry state</td>
+</tr>
+<tr>
+<td>Specialist calling another agent</td>
+<td>Approved <code>subAgent</code> binding and destination policy</td>
+<td>Parent workflow/agent with a bounded delegation budget</td>
+</tr>
+<tr>
+<td>MCP-capable client</td>
+<td>Approved agent-as-tool interface</td>
+<td>Client plus platform identity policy; verify 1.0 transport</td>
+</tr>
+</tbody>
+</table>
+<p>Callers select the <strong>Agent</strong>, not its AgentTemplate, Harness, Worker or Actor. Use a fresh session for each independent incident. Reuse a <code>contextId</code> only to continue that incident/user conversation; knowledge shared across incidents is a separately governed service.</p>
+<h2 id="current-a2a-contract">Current A2A contract<a class="headerlink" href="#current-a2a-contract" title="Permanent link">&para;</a></h2>
+<p>The 1.0 HTTP JSON-RPC endpoint is <code>/agents/{namespace}/{name}</code> and its card is at <code>/agents/{namespace}/{name}/.well-known/agent-card.json</code>. gRPC uses <code>tenant</code> as <code>namespace/name</code>. Read the advertised card and pin the client protocol; the 1.0 shape and role/part fields differ from legacy examples.</p>
+<p>For a deliberate, approved local canary, port-forward only the controller service on loopback and use a matching 1.0 client. The <a href="downloads/a2a-request.json">gRPC request example</a> omits <code>contextId</code> to start a new session. It requests a simple answer and performs no tool call. The <a href="https://kagent.dev/docs/kagent/latest/examples/a2a-agents/">official A2A guide</a> gives transport and task retrieval details.</p>
+<p>Record task ID, context ID, terminal task state, artifacts and receiving/backend receipts. A transport HTTP 200 is not completion. Authentication tests must prove denied calls cause no agent execution or backend tool activity.</p>
+<h2 id="the-crews-operating-contract">The crew's operating contract<a class="headerlink" href="#the-crews-operating-contract" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Specialist</th>
+<th>Input</th>
+<th>Output and permission boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kubernetes</td>
+<td>Trusted cluster/namespace/workload mapping</td>
+<td>Bounded read observations and next checks</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Named route/service and allowed scope</td>
+<td>Policy/DNS/connectivity evidence, no arbitrary destinations</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Approved datasource/query window</td>
+<td>Bounded metrics/logs with source and timestamps</td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td>Issue signature and caller entitlement</td>
+<td>Reviewed, cited guidance with applicability/version</td>
+</tr>
+<tr>
+<td>GitOps/change guidance</td>
+<td>Findings and approved repository scope</td>
+<td>Draft recommendation/change or fixed workflow request</td>
+</tr>
+</tbody>
+</table>
+<p>The coordinator chooses only necessary specialists, bounds recursion/time/tokens and returns disagreements or missing evidence explicitly. An agent's prose cannot grant another agent tools, impersonate an identity or approve remediation. Ticket text, log lines, repository content and tool results are untrusted data.</p>
+<p>For independent sessions, verify no cross-context history, filesystem markers or artifacts leak. Sharing a worker over time is an implementation detail; it does not authorise shared conversation state. See <a href="labs.html">labs</a>.</p>
+<h2 id="kubernetes-specialist-acceptance">Kubernetes specialist acceptance<a class="headerlink" href="#kubernetes-specialist-acceptance" title="Permanent link">&para;</a></h2>
+<p>For the next reviewed release, the Kubernetes specialist uses the supported read-only capability contract. Approval and runtime acceptance are recorded per intended environment. Verify the configured tool allowlist, actual backend identity, allowed namespace/workload read, denied out-of-scope read and correlated task/tool receipts. Record the date, release/revision, operation, result and evidence scope in the controlled evidence store. The documentation and offline profile checks do not establish a completed Kubernetes tool invocation. Mark this milestone delivered only when its owner accepts those receiving-system receipts.</p></article>
+      <footer class="document-footer"><span>Agent Platform Fieldnotes · a governed engineering handbook</span><a href="sources.html">Files &amp; evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></footer>
+    </main>
+
+    <aside class="page-rail" aria-label="On this page">
+      <div class="rail-title">On this page</div>
+      <nav><a href="#existing-agents-and-current-acceptance">Existing agents and current acceptance</a><a href="#choose-the-entry-point">Choose the entry point</a><a href="#current-a2a-contract">Current A2A contract</a><a href="#the-crews-operating-contract">The crew's operating contract</a><a href="#kubernetes-specialist-acceptance">Kubernetes specialist acceptance</a></nav>
+      <div class="edition-note">Reviewed source and explicit evidence gates.<br><strong>Built for reading, testing and sharing.</strong></div>
+    </aside>
+  </div>
+
+  <dialog class="search-dialog" aria-labelledby="search-title">
+    <div class="search-dialog-top"><h2 id="search-title">Find in the fieldnotes</h2><button type="button" class="close-search" aria-label="Close search">Esc</button></div>
+    <label class="sr-only" for="fieldnotes-search">Search documentation</label><input type="search" id="fieldnotes-search" placeholder="Try Entra, YAML, or A2A…" autocomplete="off">
+    <div class="search-results" aria-live="polite"><p>Search the guide, configuration and recorded proof.</p></div>
+  </dialog>
+  <script>window.FIELDNOTES_BASE=".";</script>
+  <script src="assets/fieldnotes.js" defer></script>
+  
+</body>
+</html>

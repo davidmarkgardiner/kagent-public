@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway authentication</title><style>
+*{box-sizing:border-box}body{max-width:55rem;margin:auto;padding:2rem 1.25rem;color:#141414;background:#FFFFFF;font:1rem/1.58 system-ui,sans-serif}
+nav{border-bottom:1px solid #DEDEDE;padding-bottom:1rem}a{color:#141414;text-decoration-color:#E60000;text-underline-offset:.18em;overflow-wrap:anywhere}
+a:hover,a:focus-visible{color:#E60000}h1{line-height:1.1}h1::before{content:"";display:block;width:3rem;height:3px;background:#E60000;margin-bottom:1rem}
+pre{overflow:auto;padding:1rem;background:#F6F6F6;border:1px solid #DEDEDE}code{overflow-wrap:anywhere}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.45rem;border:1px solid #DEDEDE;text-align:left}
+img{max-width:100%;height:auto}li::marker{color:#E60000}
+</style></head><body><nav><a href="../index.html">Architecture review front sheet</a></nav><main><h1 id="workload-and-agent-authentication-with-agentgateway">Workload and agent authentication with agentgateway</h1>
+<p>This guide describes how an application workload or agent authenticates to
+agentgateway and how agentgateway authenticates to the upstream model or tool
+backend.</p>
+<h2 id="authentication-boundary">Authentication boundary</h2>
+<pre><code class="language-text">application workload or kagent agent
+    │  Authorization: Bearer &lt;short-lived JWT&gt;
+    ▼
+agentgateway
+    │  validates identity and authorization
+    │  supplies its own provider credential
+    ▼
+Azure OpenAI / KubeAI / vLLM / MCP / A2A backend
+</code></pre>
+<p>Keep these two hops separate:</p>
+<table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>Recommended credential</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workload/agent → agentgateway</td>
+<td>Short-lived OIDC/JWT</td>
+<td>Caller workload identity or IdP</td>
+</tr>
+<tr>
+<td>agentgateway → provider</td>
+<td>UAMI/workload identity or gateway-side SecretRef</td>
+<td>agentgateway</td>
+</tr>
+</tbody>
+</table>
+<p>Do not place Azure, OpenAI, or MCP backend credentials in the agent's
+<code>ModelConfig</code> when agentgateway is responsible for the upstream connection.</p>
+<h2 id="jwtoidc-authentication">JWT/OIDC authentication</h2>
+<p>JWT is the preferred option for production workload-to-gateway authentication.
+The gateway validates the token issuer, audience, signature, and expiry using
+the identity provider's JWKS endpoint.</p>
+<p>Use placeholders for environment-specific values:</p>
+<pre><code class="language-yaml">apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agent-jwt-auth
+  namespace: agentgateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: &quot;https://login.microsoftonline.com/{{TENANT_ID}}/v2.0&quot;
+          audiences:
+            - &quot;api://{{AGENTGATEWAY_APP_ID}}&quot;
+          jwks:
+            remote:
+              jwksPath: &quot;/common/discovery/v2.0/keys&quot;
+              cacheDuration: &quot;5m&quot;
+              backendRef:
+                group: &quot;&quot;
+                kind: Service
+                name: oidc-proxy
+                namespace: agentgateway-system
+                port: 443
+</code></pre>
+<p>The same example is checked in as
+<a href="../source/platform/agentgateway/authentication-policy.yaml"><code>authentication-policy.yaml</code></a>. It contains only
+placeholders and must be customized for the target cluster.</p>
+<p>The <code>oidc-proxy</code> Service is an illustrative backend reference; this repository
+does not define or deploy it. Before enabling <code>Strict</code> mode, choose and validate
+the target cluster's real JWKS path: for example, an external-identity-provider
+<code>AgentgatewayBackend</code>, a corporate proxy, or another reviewed egress design.
+Record its owner, DNS and network reachability, TLS/corporate-CA trust, cache
+duration, signing-key rollover behaviour, and observable fail-closed symptom.
+The application-team design tracks this as a mandatory
+<a href="https://github.com/davidmarkgardiner/kagent-public/blob/a196b93e36a7a9550270fa2ddbd0fe06726229b8/work-agent-bundles/agentgateway-application-onboarding/reference/APPLICATION-TEAM-ONBOARDING-PLAN.md#phase-0-installed-contract-discovery">Phase 0 dependency</a>.</p>
+<p><code>Strict</code> rejects requests without a valid token. Use <code>Optional</code> only for a
+deliberately transitional route; it permits requests without a token.</p>
+<p>The caller sends the token in the normal bearer header:</p>
+<pre><code class="language-bash">curl &quot;https://{{AGENTGATEWAY_HOSTNAME}}/azure/v1/chat/completions&quot; \
+  -H &quot;Authorization: Bearer ${AGENT_ACCESS_TOKEN}&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;model&quot;:&quot;{{MODEL}}&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hello&quot;}]}'
+</code></pre>
+<p>Use a route-level policy when different routes need different audiences or
+agent permissions. Use a Gateway-level policy when every route requires the
+same identity provider.</p>
+<h2 id="api-key-authentication">API-key authentication</h2>
+<p>API keys are suitable for a simple internal service-to-service setup:</p>
+<pre><code class="language-yaml">traffic:
+  apiKeyAuthentication:
+    mode: Strict
+    secretRef:
+      name: agentgateway-client-keys
+</code></pre>
+<p>Store one key per workload or trust domain, rotate keys out of band, and do
+not commit the Secret manifest containing real values. API keys are simpler
+than JWTs but provide weaker identity and rotation semantics.</p>
+<h2 id="authorization-is-a-separate-decision">Authorization is a separate decision</h2>
+<p>Authentication answers “which caller is this?” Authorization answers “what may
+it do?” Apply authorization after authentication:</p>
+<ul>
+<li>restrict agents to specific model routes;</li>
+<li>use JWT claims such as <code>aud</code>, <code>scope</code>, or <code>roles</code> in CEL rules;</li>
+<li>allow-list MCP tools and namespaces;</li>
+<li>keep write-capable Argo or Kubernetes actions behind workflow service
+  accounts rather than agent credentials;</li>
+<li>apply rate limits and timeouts per route.</li>
+</ul>
+<p>Headers such as <code>x-kagent-agent</code> are useful for routing or defense in depth,
+but they must not be treated as identity unless an authenticated ingress layer
+has established and protected them.</p>
+<h2 id="network-and-mesh-controls">Network and mesh controls</h2>
+<p>JWT or API-key authentication should be combined with network controls:</p>
+<ol>
+<li>NetworkPolicy limits which namespaces and egress paths can reach
+   agentgateway.</li>
+<li>Istio <code>AuthorizationPolicy</code> restricts ingress paths and known worker
+   egress ranges.</li>
+<li>Agentgateway validates the application identity and applies route policy.</li>
+</ol>
+<p>For separate AKS Istio meshes, do not rely on worker-cluster ServiceAccount
+principals being visible at management-cluster ingress. Use a trusted egress
+range plus JWT/API-key authentication, or terminate authentication at a
+trusted edge proxy.</p>
+<p>The baseline network policy is in
+<a href="../source/platform/agentgateway/istio-authorization-policy.yaml"><code>istio-authorization-policy.yaml</code></a>.</p>
+<h2 id="validation-checklist">Validation checklist</h2>
+<p>Validate against the installed agentgateway CRDs before applying:</p>
+<pre><code class="language-bash">kubectl apply --dry-run=server -f authentication-policy.yaml
+kubectl get agentgatewaypolicy agent-jwt-auth \
+  -n agentgateway-system -o json | jq '.status'
+</code></pre>
+<p>Then verify all three cases:</p>
+<pre><code class="language-bash"># No token: must return 401
+curl -i &quot;https://{{AGENTGATEWAY_HOSTNAME}}/azure/v1/models&quot;
+
+# Invalid token: must return 401
+curl -i &quot;https://{{AGENTGATEWAY_HOSTNAME}}/azure/v1/models&quot; \
+  -H &quot;Authorization: Bearer invalid&quot;
+
+# Valid token: should reach the route, subject to authorization and backend health
+curl -i &quot;https://{{AGENTGATEWAY_HOSTNAME}}/azure/v1/models&quot; \
+  -H &quot;Authorization: Bearer ${AGENT_ACCESS_TOKEN}&quot;
+</code></pre>
+<p>Check the installed CRD version before copying examples from upstream. The
+current repository baseline is agentgateway v1.3.1, and policy fields can vary
+between releases.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://agentgateway.dev/docs/kubernetes/latest/security/jwt/setup/">agentgateway Kubernetes JWT authentication</a></li>
+<li><a href="https://agentgateway.dev/docs/local/latest/configuration/security/apikey-authn/">agentgateway API-key authentication</a></li>
+<li><a href="../source/platform/agentgateway/istio-authorization-policy.yaml"><code>istio-authorization-policy.yaml</code></a></li>
+<li><a href="https://github.com/davidmarkgardiner/kagent-public/blob/a196b93e36a7a9550270fa2ddbd0fe06726229b8/platform/agentgateway/DEPLOY.md"><code>DEPLOY.md</code></a></li>
+</ul></main></body></html>

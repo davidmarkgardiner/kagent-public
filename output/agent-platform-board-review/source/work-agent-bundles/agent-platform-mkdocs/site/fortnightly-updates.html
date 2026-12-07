@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deployment, consumption, isolation and delivery of the governed agent platform">
+  <title>Fortnightly update template · Agent Platform Fieldnotes</title>
+  <link rel="stylesheet" href="assets/fieldnotes.css">
+  
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('dg-docs-theme')||'paper'}catch(e){}</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to documentation</a>
+  <header class="masthead">
+    <a class="wordmark" href="index.html" aria-label="Agent Platform Fieldnotes home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h16a16 16 0 0 1 0 32H8V8Zm8 8v16h8a8 8 0 0 0 0-16h-8Z" fill="currentColor"/><path d="M28 22h12v5H28z" fill="var(--signal)"/></svg>
+      <span class="wordmark-title">Agent <strong>Platform</strong><span class="byline">deployment · identity · evidence</span></span>
+    </a>
+    <div class="masthead-actions">
+      <span class="preview-label">18 November 2026</span>
+      <button class="search-trigger" type="button" aria-label="Find a page" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><span>Find a page</span><kbd>/</kbd></button>
+      <button class="theme-trigger" type="button" aria-label="Switch to night ink" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg><span>Night ink</span></button>
+      <button class="menu-trigger" type="button" aria-controls="guide-nav" aria-expanded="false">Contents</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="guide-rail" id="guide-nav">
+      <div class="rail-title">Platform handbook</div>
+      <nav aria-label="Documentation">
+        
+        <a href="index.html" class="guide-link">Start here<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="roadmap.html" class="guide-link">Delivery roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="funding-roadmap-2027.html" class="guide-link">Proposed funding roadmap<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="achievements.html" class="guide-link">Achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="historical-achievements.html" class="guide-link">Historical achievements<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="workflows.html" class="guide-link">Workflows built with kagent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="fortnightly-updates.html" class="guide-link is-active" aria-current="page">Fortnightly update template<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="direction.html" class="guide-link">North Star and delivery<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="architecture.html" class="guide-link">Platform and KRO<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="agent-as-a-service-sad.html" class="guide-link">Agent-as-a-Service SAD<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sentinel-work-agent-prompt.html" class="guide-link">Sentinel work-agent prompt<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="versions.html" class="guide-link">Versions and migration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="deploy.html" class="guide-link">Deploy an agent<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="consume.html" class="guide-link">Consume agents and the crew<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="isolation.html" class="guide-link">Isolation and policy blocker<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="identity.html" class="guide-link">Entra identity<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="servicenow.html" class="guide-link">ServiceNow integration<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="knowledge.html" class="guide-link">Knowledge and bounded tools<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="operations.html" class="guide-link">Operate and evaluate<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="labs.html" class="guide-link">Labs and acceptance<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="evidence.html" class="guide-link">Evidence and recent work<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="handoff.html" class="guide-link">Work-agent handoff and hosting<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+        <a href="sources.html" class="guide-link">Sources and downloads<span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 18 12-12M6 6h12v12"/></svg></span></a>
+        
+      </nav>
+      <div class="rail-note"><span class="signal-square" aria-hidden="true"></span><strong>Follow the evidence.</strong><p>Historical results are dated. The new runtime and workplace controls need fresh acceptance.</p><a href="evidence.html">Read the evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div>
+      <div class="rail-imprint">AGENT / PLATFORM<br>WORK-AGENT EDITION — 2026</div>
+    </aside>
+
+    <main id="main" tabindex="-1" class="document">
+      
+      <div class="document-location"><a href="index.html">Fieldnotes</a><span aria-hidden="true">/</span><span>Fortnightly update template</span></div>
+      <article class="prose"><h1 id="publish-a-useful-update-every-two-weeks">Publish a useful update every two weeks<a class="headerlink" href="#publish-a-useful-update-every-two-weeks" title="Permanent link">&para;</a></h1>
+<p>The roadmap is the current left-to-right delivery calendar, with month columns and Agents, Tools and Governance lanes. The achievements archive is the dated record. Publish one short update every two weeks so stakeholders can see <strong>what changed, why it matters, what is working, what is blocked and what comes next</strong>. Q4 and Q1 are horizons; this template does not impose delivery dates.</p>
+<h2 id="what-the-work-agent-maintains">What the work agent maintains<a class="headerlink" href="#what-the-work-agent-maintains" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delivery/roadmap.yml</code></td>
+<td>Current outcome, horizon, state, accountable role, acceptance, dependencies and evidence</td>
+</tr>
+<tr>
+<td><code>delivery/updates.yml</code></td>
+<td>Append-only published reporting snapshots, newest first in the site</td>
+</tr>
+<tr>
+<td><code>delivery/update-template.yml</code></td>
+<td>Copyable structure for the next reporting period</td>
+</tr>
+<tr>
+<td><code>delivery/schema.json</code> and <code>updates-schema.json</code></td>
+<td>Required fields and evidence rules</td>
+</tr>
+<tr>
+<td><code>scripts/render_delivery.py</code></td>
+<td>Generates the roadmap, achievements index and each dated update page</td>
+</tr>
+</tbody>
+</table>
+<p><a href="downloads/update-template.yml">Download the update template</a>. Copy its entry into the <code>updates</code> list after replacing the placeholders. Dates describe the reporting period, not promised delivery dates. A named accountable reviewer accepts the update before publication.</p>
+<h2 id="the-fortnightly-editorial-contract">The fortnightly editorial contract<a class="headerlink" href="#the-fortnightly-editorial-contract" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Achieved:</strong> list accepted outcomes, the practical benefit and the evidence. A completed document, offline validation, runtime result and service delivery are different scopes.</li>
+<li><strong>What moved:</strong> show each state change and its reason. Writing a plan does not complete its implementation milestone.</li>
+<li><strong>Unchanged and why:</strong> keep unresolved gates visible. A quiet fortnight can be useful; do not invent achievements to fill a cadence.</li>
+<li><strong>Next outcomes:</strong> name the next small deliverable and how it will be accepted.</li>
+<li><strong>Decisions needed:</strong> name the decision owner and what their answer unblocks.</li>
+<li><strong>Evidence scope:</strong> say what the checks establish. Keep target identifiers, credentials and environment-specific anecdotes out of copy intended for broad reuse.</li>
+</ol>
+<p>An empty <code>achievements: []</code> is valid. Every reported achievement needs evidence. A current <code>built</code> milestone requires evidence and a build date; an owner-confirmed historical entry can instead record an approximate quarter with its confirmation date. A <code>live</code> milestone additionally requires dated receiving-service acceptance; <code>blocked</code> requires a decision and owner. <code>building</code> means the accountable owner has confirmed active work. <code>next</code> is proposed scope. The opening snapshot uses <strong>Proposed focus</strong> because work-side activity has not been confirmed.</p>
+<h2 id="update-and-build">Update and build<a class="headerlink" href="#update-and-build" title="Permanent link">&para;</a></h2>
+<pre><code class="language-bash"># Edit the two YAML sources and add the reviewed update first.
+.venv/bin/python scripts/render_delivery.py
+.venv/bin/python scripts/sync_assets.py
+.venv/bin/python scripts/build_docs.py
+</code></pre>
+<p>The build validates source structure, IDs, dependencies, evidence and generated-file freshness before the strict MkDocs build. Edit the YAML sources, never the generated roadmap/archive pages. The generated pages remain readable without JavaScript; filters enhance the view. Print includes every milestone and its acceptance details.</p>
+<p>Keep published snapshots intact. Correct an error with an explicit correction in the next update, or make a marked correction approved by the same owner. Do not rewrite a prior period to make the roadmap look better. Link to approved evidence using generic scope labels such as documentation, offline validation, runtime or service acceptance. Record concrete target metadata in the controlled evidence store.</p>
+<h2 id="quarterly-outcome-groups">Quarterly outcome groups<a class="headerlink" href="#quarterly-outcome-groups" title="Permanent link">&para;</a></h2>
+<p><strong>Immediate:</strong> close execution prerequisites and maintain the shared reference. <strong>Q4:</strong> establish secure agent onboarding and a bounded incident pilot contract. <strong>Q1:</strong> deliver read-only investigations, controlled ticket updates, specialist/knowledge reuse and operational ownership. Product owners agree scope; acceptance evidence determines completion.</p>
+<p><a href="roadmap.html">Delivery roadmap</a> · <a href="achievements.html">Achievements</a> · <a href="direction.html">North Star</a></p>
+<h2 id="calendar-lanes-and-month-placement">Calendar lanes and month placement<a class="headerlink" href="#calendar-lanes-and-month-placement" title="Permanent link">&para;</a></h2>
+<p>Maintain <code>track</code>, <code>category</code> and <code>window</code> on each milestone. Agents names the actual specialist/coordinator. Tools separates MCP operations and skills. Governance separates policy, evaluation, observability and SDLC. Month buckets in <code>calendar.windows</code> are a proposed sequence across Q4 and Q1, not commitments. Record <code>built_on</code> and <code>live_on</code> from accepted evidence; built/live cards appear in their actual delivery month.</p>
+<h2 id="keep-the-roadmap-with-each-documentation-commit">Keep the roadmap with each documentation commit<a class="headerlink" href="#keep-the-roadmap-with-each-documentation-commit" title="Permanent link">&para;</a></h2>
+<p>The repository instruction is <a href="downloads/AGENTS.md.txt">AGENTS.md</a>. Every relevant change must include a roadmap-impact decision:</p>
+<ul>
+<li>Update <code>delivery/roadmap.yml</code> when the outcome, lane, month, scope or state changes.</li>
+<li>For a newly built/live outcome, append an achievement and state change to <code>delivery/updates.yml</code> with dated evidence. Publish the stakeholder summary every two weeks; the source may record smaller accepted changes between summaries.</li>
+<li>For an editorial change with no delivery effect, create or update <code>delivery/change-note.yml</code> in that commit, for example <code>impact: none</code> and a substantive <code>reason</code>. This is an explicit classification, not a delivery event.</li>
+<li>Regenerate pages and download copies, validate, and stage them with the maintained source. A successful commit never automatically marks an item built or live.</li>
+</ul>
+<pre><code class="language-bash">.venv/bin/python scripts/render_delivery.py
+.venv/bin/python scripts/sync_assets.py
+.venv/bin/python scripts/build_docs.py
+.venv/bin/python scripts/check_delivery_impact.py --staged
+.venv/bin/python scripts/check_staged_docs.py
+</code></pre>
+<p>CI runs the impact check against the committed diff and rejects stale generated pages. The source repository has a proposed pull-request workflow. The receiving repository can adopt <code>ci/gitlab-docs.yml</code> through its normal review, setting <code>DOCS_PROJECT_DIR</code> to <code>.</code> for a standalone copy. The template uses the reserved <code>.pre</code> stage so it does not replace existing stages. An optional <code>hooks/pre-commit</code> checks the Git index and builds a temporary copy of exactly the staged documentation; unstaged corrections cannot hide stale staged pages. No hook or Git configuration is installed by this handoff.</p>
+<p>These files prepare repository checks. Remote CI, required-check protection and internal publication are verified only after the receiving repository enables and runs them. See the <a href="https://docs.gitlab.com/ci/variables/predefined_variables/">GitLab variable reference</a> for the merge-request/push base used by the guard.</p>
+<h3 id="historical-owner-confirmed-achievements">Historical owner-confirmed achievements<a class="headerlink" href="#historical-owner-confirmed-achievements" title="Permanent link">&para;</a></h3>
+<p>Keep already delivered capabilities distinct from their next-stage hardening or expansion. Q2/Q3 entries may use <code>historical</code> metadata with <code>precision: approximate-quarter</code>, a confirmation date and an <code>owner-confirmation</code> evidence link when the pod lead confirms completion but exact delivery dates are unavailable. Leave <code>built_on</code> unset in that case; never substitute the confirmation date for a build date. These entries are built, with the evidence basis visible. Live status still requires a precise date and receiving-service acceptance. Append a dated historical-backfill update; do not rewrite older reporting snapshots. Evaluation and central agent/tool/skill registration are owner-confirmed active work.</p>
+<p>Each no-impact note must change in the current commit; retain a specific reason rather than reusing an unchanged note.</p>
+<p>The build and commit guards require Git. The GitLab template installs Git because its minimal Python image does not include it; configure approved package mirrors or an approved Git-capable image in restricted environments. <code>DOCS_PROJECT_DIR</code> selects the documentation folder for both the CI template and optional hook. Use <code>.</code> for a standalone repository, <code>agent-platform-mkdocs</code> for the distribution repository layout, or the receiving repository's own path. The hook also detects the standard source, distribution and standalone layouts. <code>DOCS_PYTHON</code> can point at an existing approved environment with the pinned requirements.</p></article>
+      <footer class="document-footer"><span>Agent Platform Fieldnotes · a governed engineering handbook</span><a href="sources.html">Files &amp; evidence <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></footer>
+    </main>
+
+    <aside class="page-rail" aria-label="On this page">
+      <div class="rail-title">On this page</div>
+      <nav><a href="#what-the-work-agent-maintains">What the work agent maintains</a><a href="#the-fortnightly-editorial-contract">The fortnightly editorial contract</a><a href="#update-and-build">Update and build</a><a href="#quarterly-outcome-groups">Quarterly outcome groups</a><a href="#calendar-lanes-and-month-placement">Calendar lanes and month placement</a><a href="#keep-the-roadmap-with-each-documentation-commit">Keep the roadmap with each documentation commit</a></nav>
+      <div class="edition-note">Reviewed source and explicit evidence gates.<br><strong>Built for reading, testing and sharing.</strong></div>
+    </aside>
+  </div>
+
+  <dialog class="search-dialog" aria-labelledby="search-title">
+    <div class="search-dialog-top"><h2 id="search-title">Find in the fieldnotes</h2><button type="button" class="close-search" aria-label="Close search">Esc</button></div>
+    <label class="sr-only" for="fieldnotes-search">Search documentation</label><input type="search" id="fieldnotes-search" placeholder="Try Entra, YAML, or A2A…" autocomplete="off">
+    <div class="search-results" aria-live="polite"><p>Search the guide, configuration and recorded proof.</p></div>
+  </dialog>
+  <script>window.FIELDNOTES_BASE=".";</script>
+  <script src="assets/fieldnotes.js" defer></script>
+  
+</body>
+</html>
