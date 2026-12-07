@@ -65,6 +65,7 @@ git clone --depth 1 https://github.com/<org>/<repo>.git ../<repo>
 
 ## Working Rules
 
+- For new Agent Platform documentation, slides, and carousels, use the [agent-platform-design skill](.agents/skills/agent-platform-design/SKILL.md) and its red, white, and black palette.
 - Preserve user work. This repo can have untracked local handover files; do not remove or rewrite them unless asked.
 - Keep public manifests sanitized. Replace private values with explicit placeholders.
 - Prefer deterministic GitOps/Argo/KRO/ASO flows over ad hoc `kubectl` instructions for permanent changes.

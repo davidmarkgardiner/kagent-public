@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bring your agent to the platform</title>
+<style>
+  :root {
+    color-scheme: light;
+    /* Palette from the MkDocs incident triage workflow PDF. */
+    --paper: #FFFFFF;
+    --ink: #141414;
+    --muted: #383838;
+    --panel: #F6F6F6;
+    --rule: #DEDEDE;
+    --accent: #E60000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  .wrap { width: min(70rem, calc(100% - 3rem)); margin-inline: auto; }
+  .hero { background: var(--paper); color: var(--ink); padding: clamp(2.5rem, 6vw, 5.25rem) 0; border-bottom: 1px solid var(--rule); }
+  .hero p { color: var(--muted); max-width: 42rem; font-size: clamp(1rem, 2vw, 1.25rem); margin-bottom: 0; }
+  .label { display: block; color: var(--accent); font-size: .76rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+  .hero .label::before { content: ""; display: block; width: 3rem; height: 3px; margin-bottom: 1.2rem; background: var(--accent); }
+  h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.04; letter-spacing: -.035em; }
+  h1 { max-width: 15ch; font-size: clamp(2.7rem, 7vw, 5.6rem); margin: .65rem 0 1rem; }
+  h2 { font-size: clamp(2rem, 4.5vw, 3.1rem); margin: 0 0 1rem; }
+  h3 { font-size: 1.2rem; line-height: 1.2; margin: .3rem 0 .55rem; }
+  p { color: var(--muted); margin: .45rem 0 0; }
+  main { padding-block: 2.8rem 3rem; }
+  section + section { margin-top: 3rem; }
+  .intro { max-width: 53rem; margin-bottom: 1.25rem; }
+  .pair, .benefits { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid var(--rule); border-radius: 1rem; background: var(--paper); }
+  .route { display: flex; flex-direction: column; }
+  .route > p { margin-bottom: .8rem; }
+  .flow { list-style: none; padding: 0; margin: auto 0 0; }
+  .flow li { position: relative; padding: .68rem .85rem; border-radius: .55rem; background: var(--panel); font-weight: 650; }
+  .flow li + li { margin-top: 1.32rem; }
+  .flow li + li::before { content: ""; position: absolute; border: solid var(--accent); border-width: 0 2px 2px 0; width: .48rem; height: .48rem; top: -.95rem; left: 1.12rem; transform: rotate(45deg); }
+  .flow small { display: block; font-weight: 450; color: var(--muted); }
+  .flow .agent { background: var(--ink); color: var(--paper); }
+  .flow .agent small { color: var(--paper); }
+  .entry { border-top: 3px solid var(--accent); }
+  .app { border-top: 3px solid var(--ink); }
+  .note { margin-top: 1rem; padding: .9rem 1rem; border-left: 4px solid var(--accent); background: var(--panel); }
+  .tight h3 { margin-top: 0; }
+  .handoff { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+  .handoff h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+  footer { border-top: 1px solid var(--rule); padding-block: 1.1rem 1.7rem; font-size: .86rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 700px) {
+    .wrap { width: calc(100% - 2rem); }
+    .pair, .benefits { grid-template-columns: 1fr; }
+    section + section { margin-top: 2.4rem; }
+  }
+  @media print {
+    .hero { padding-block: 1rem; }
+    .wrap { width: 100%; }
+    .card { break-inside: avoid; print-color-adjust: exact; }
+    main { padding-block: 1.2rem; }
+    section + section { margin-top: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="label">Agent platform · onboarding</span>
+    <h1>Bring your agent. Choose how customers use it.</h1>
+    <p>For a supported kagent deployment, start with your Agent YAML. The platform team operates the shared runtime and configures the agreed access. Your team owns what the agent does and how customers use it.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section aria-labelledby="access">
+    <h2 id="access">Two ways to reach the same agent</h2>
+    <p class="intro">The agent has an invocation API. Approved customer systems can call it through a gateway, or your application can call it on their behalf.</p>
+    <div class="pair">
+      <article class="card route entry">
+        <span class="label">Direct API</span>
+        <h3>Give customer systems an API</h3>
+        <p>Use this when a partner application or workflow needs to invoke the agent programmatically. Share the approved HTTPS URL, API contract and credential requirements.</p>
+        <ol class="flow" aria-label="Direct API request path">
+          <li>Customer system<small>Sends an authenticated HTTPS request.</small></li>
+          <li>Platform ingress and gateway<small>Istio VirtualService matches the approved host and path. The gateway enforces the configured access policy and forwards the request.</small></li>
+          <li class="agent">Agent invocation API<small>Runs the request and returns a result or task response.</small></li>
+        </ol>
+      </article>
+      <article class="card route app">
+        <span class="label">Application integration</span>
+        <h3>Put the agent behind your app</h3>
+        <p>Use this when customers need a portal, a chat experience or an existing product workflow. Customers use your app and the agent URL can stay internal.</p>
+        <ol class="flow" aria-label="Application request path">
+          <li>Customer<small>Signs in and uses your app.</small></li>
+          <li>Your backend on AKS<small>Checks what the customer can do and calls the approved in-cluster endpoint using the agreed workload identity.</small></li>
+          <li class="agent">Agent invocation API<small>Returns the result to your backend, which presents it to the customer.</small></li>
+        </ol>
+      </article>
+    </div>
+    <p class="note"><strong>Agree the access boundary during onboarding.</strong> The ingress endpoint must be reachable by the intended callers. Internet-facing access needs explicit approval and configuration. The VirtualService chooses where requests go. TLS and caller authentication and authorization are configured on the relevant gateways and policies.</p>
+  </section>
+  <section aria-labelledby="benefits">
+    <h2 id="benefits">What the platform takes on</h2>
+    <div class="benefits">
+      <article class="card tight">
+        <h3>Run the agent</h3>
+        <p>Use a shared runtime and deployment process. The platform team operates the cluster and gateway and handles shared upgrades.</p>
+      </article>
+      <article class="card tight">
+        <h3>Connect it securely</h3>
+        <p>Reuse managed routing, TLS and identity integration. The platform team configures the approved callers, model access and tool permissions for the use case.</p>
+      </article>
+      <article class="card tight">
+        <h3>See what happened</h3>
+        <p>Use shared logging, metrics and tracing where enabled to investigate requests and diagnose failures across the gateway and runtime.</p>
+      </article>
+    </div>
+  </section>
+  <section class="handoff" aria-labelledby="inputs">
+    <h2 id="inputs">What to bring to onboarding</h2>
+    <p>Bring the <strong>Agent YAML</strong>, a team owner, who needs to invoke it, the data it will handle, and the models and tools it needs. Share a sample request and expected result so we can verify the integration.</p>
+    <p>Your team owns agent behaviour, use-case testing and any customer app. We agree who may call the agent, what it may access, and whether customer or tenant restrictions need to carry through to downstream tools.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">Technical references · <a href="https://istio.io/latest/docs/reference/config/networking/virtual-service/">Istio VirtualService</a> · <a href="https://agentgateway.dev/docs/kubernetes/latest/documentation/about/architecture/">agentgateway on Kubernetes</a></div>
+</footer>
+</body>
+</html>
