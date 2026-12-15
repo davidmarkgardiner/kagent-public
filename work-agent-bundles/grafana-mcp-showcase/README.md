@@ -15,6 +15,8 @@ Start with [`PROMPT-SHEET.md`](PROMPT-SHEET.md) (what to ask and what you get ba
 
 The [fleet triage guide](FLEET-TRIAGE.md) adds a read-only Agent that combines Grafana fleet and historical evidence with current Kubernetes state, Events, and logs. It includes Tempo checks for Grafana MCP 2.7.0 and three alert scenarios. The results above describe the original Grafana-only lab.
 
+Use the [dual-MCP benchmark](BENCHMARK.md) for workplace acceptance and the [MkDocs page](../agent-platform-mkdocs/docs/fleet-incident-triage.md) for the editable handbook overview.
+
 ## What Grafana MCP gives a kagent agent
 
 One read path over everything Grafana already connects to, with no direct access to

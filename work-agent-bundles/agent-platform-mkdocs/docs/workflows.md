@@ -18,6 +18,8 @@ prototype.
 
 Each deck opens in a browser and includes an interactive flow, code excerpts and an evidence section. The triage deck presents the scheduled application-scanner example. [Copy the workflow decks handoff prompt](workflow-decks-work-agent-prompt.md) when passing these files to the work agent.
 
+For the [fleet incident triage demonstration](fleet-incident-triage.md), use Grafana and Kubernetes MCP together to assess an alert across clusters and produce an evidence-led report.
+
 ## Integration scope
 
 The documented integrations include Grafana, Kubernetes, ServiceNow, Denodo,

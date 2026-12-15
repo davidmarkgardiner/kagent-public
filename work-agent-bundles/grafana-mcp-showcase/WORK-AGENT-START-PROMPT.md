@@ -9,6 +9,8 @@ home lab verified MCP discovery, read queries, and agent calls on 15 Dec 2026. R
 
 For the combined Grafana and Kubernetes MCP agent, use the [fleet triage guide](FLEET-TRIAGE.md). Run its acceptance scenarios and record the evidence from both MCP routes. The steps below cover the original Grafana-only baseline.
 
+Use the [benchmark and reference result](BENCHMARK.md) as your acceptance target. Adapt the [editable MkDocs page](../agent-platform-mkdocs/docs/fleet-incident-triage.md) to the receiving environment and run the site build.
+
 Hard rules:
 
 - Read-only. Never create, update or delete Grafana dashboards, folders, alert

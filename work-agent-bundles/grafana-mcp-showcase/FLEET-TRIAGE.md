@@ -68,6 +68,8 @@ python3 scripts/ask_agent.py --protocol 0x \
 
 On kagent 1.x use `--protocol 1x --base http://127.0.0.1:8083/agents/kagent`. Inspect task state, tool receipts, actual query results, and answer quality. Keep raw operational evidence inside the target environment and redact before sharing.
 
+Review the [benchmark and reference comparison](BENCHMARK.md) before collecting workplace acceptance evidence.
+
 ## Rehearse three outcomes
 
 | Scenario | Pass condition |

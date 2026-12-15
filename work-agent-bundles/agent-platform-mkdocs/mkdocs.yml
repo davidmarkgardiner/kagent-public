@@ -15,6 +15,7 @@ nav:
 - Achievements: achievements.md
 - Historical achievements: historical-achievements.md
 - Workflows built with kagent: workflows.md
+- Fleet incident triage: fleet-incident-triage.md
 - Fortnightly update template: fortnightly-updates.md
 - North Star and delivery: direction.md
 - Platform and KRO: architecture.md
