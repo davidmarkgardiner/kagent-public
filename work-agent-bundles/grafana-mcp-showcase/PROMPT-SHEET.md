@@ -5,6 +5,8 @@ Lab run on 15 Dec 2026: kagent 1.0.0-alpha17 + Substrate, model `glm-4.5-flash`,
 crash-loops (database DNS name missing), `cart-api` is OOM-killed (cache eviction off),
 `checkout-web` logs 503s calling `payments-api`. Full receipts: `evidence/agent/<id>.md` / `.json`.
 
+For alert-driven triage, see the [fleet triage cases](FLEET-TRIAGE.md#rehearse-three-outcomes) covering one-cluster, multi-cluster, and incomplete telemetry outcomes.
+
 ## Results at a glance
 
 The rows describe the retained [lab receipts](evidence/agent/SUMMARY.md). A completed task can still give a partial answer.

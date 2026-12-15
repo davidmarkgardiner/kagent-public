@@ -11,6 +11,10 @@ Start with [`PROMPT-SHEET.md`](PROMPT-SHEET.md) (what to ask and what you get ba
 [per-prompt receipts and results](evidence/agent/SUMMARY.md). To hand this to the work agent, give it
 [`WORK-AGENT-START-PROMPT.md`](WORK-AGENT-START-PROMPT.md).
 
+## Fleet incident triage
+
+The [fleet triage guide](FLEET-TRIAGE.md) adds a read-only Agent that combines Grafana fleet and historical evidence with current Kubernetes state, Events, and logs. It includes Tempo checks for Grafana MCP 2.7.0 and three alert scenarios. The results above describe the original Grafana-only lab.
+
 ## What Grafana MCP gives a kagent agent
 
 One read path over everything Grafana already connects to, with no direct access to

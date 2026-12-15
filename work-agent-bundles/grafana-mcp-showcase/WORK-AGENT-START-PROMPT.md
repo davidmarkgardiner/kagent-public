@@ -7,6 +7,8 @@ Ask the work agent to read this file from the bundle root, then follow the instr
 You are helping prove and demonstrate Grafana MCP inside our kagent platform. The
 home lab verified MCP discovery, read queries, and agent calls on 15 Dec 2026. Reproduce the read-only checks in the work environment and capture local evidence. Read [README.md](README.md) and the [prompt sheet](PROMPT-SHEET.md) first.
 
+For the combined Grafana and Kubernetes MCP agent, use the [fleet triage guide](FLEET-TRIAGE.md). Run its acceptance scenarios and record the evidence from both MCP routes. The steps below cover the original Grafana-only baseline.
+
 Hard rules:
 
 - Read-only. Never create, update or delete Grafana dashboards, folders, alert
