@@ -1,9 +1,11 @@
-# Agent showcase run
+# Agent showcase receipts
 
 - agent: `grafana-showcase-agent`  
 - protocol: `1x`  
-- completed: 1 of 1  
-- when: 2026-12-15T12:11:22Z
+- completed: 8 of 9 distinct prompts
+- session date: 2026-12-15 UTC
+
+This table records the retained receipt for each prompt across the initial run and targeted reruns. Task completion measures the A2A state. See the [prompt sheet](../../PROMPT-SHEET.md) for answer quality.
 
 | Prompt | State | Seconds | MCP tools called |
 |---|---|---|---|

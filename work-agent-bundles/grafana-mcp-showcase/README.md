@@ -4,11 +4,11 @@
 
 | When | Where | What was proven | Gap |
 |---|---|---|---|
-| 8 Jun 2026 | old home-lab cluster (now retired) | Direct MCP path: `initialize`, `tools/list`, `list_datasources` (Alertmanager, Loki, Mimir, Prometheus), `query_prometheus count(up)` = 48. `RemoteMCPServer` and `grafana-evidence-agent` Accepted/Ready. See `docs/observability/grafana-mcp-home-lab.md`. | The agent never answered: the model backend was broken. |
-| **15 Dec 2026** | home-lab kind cluster, kagent 1.0.0-alpha17 + Substrate | **This bundle.** Direct MCP 26/26, token write-denial 3/3, agent answered 8 of 9 showcase prompts end to end (one model timeout). | Not yet re-run on kagent 0.9 (the work version). The 0.9 manifests are included; the work agent runs them. |
+| 8 Jun 2026 | old home-lab cluster (now retired) | Direct MCP path: `initialize`, `tools/list`, `list_datasources` (Alertmanager, Loki, Mimir, Prometheus), `query_prometheus count(up)` = 48. `RemoteMCPServer` and `grafana-evidence-agent` Accepted/Ready. See the [June lab notes](../../docs/observability/grafana-mcp-home-lab.md). | The agent never answered: the model backend was broken. |
+| **15 Dec 2026** | home-lab kind cluster, kagent 1.0.0-alpha17 + Substrate | **This bundle.** Direct MCP 26/26, token write-denial 3/3, agent answered 8 of 9 showcase prompts end to end (one model timeout). | One A2A task timed out, and two completed tasks gave partial answers. The 0.9 manifests passed lab server-side validation. Workplace runtime proof is pending. |
 
 Start with [`PROMPT-SHEET.md`](PROMPT-SHEET.md) (what to ask and what you get back) or the
-the per-prompt answers in `evidence/agent/`. To hand this to the work agent, give it
+[per-prompt receipts and results](evidence/agent/SUMMARY.md). To hand this to the work agent, give it
 [`WORK-AGENT-START-PROMPT.md`](WORK-AGENT-START-PROMPT.md).
 
 ## What Grafana MCP gives a kagent agent
@@ -88,6 +88,8 @@ The agent's tool list is a further allowlist: it names 17 read tools, not all 26
 | `evidence/` | Everything captured on 15 Dec 2026 |
 
 ## Rebuild the lab
+
+Use a disposable cluster and Grafana instance. The capture includes a dashboard write attempt, and the token probe attempts three writes.
 
 ```bash
 scripts/lab-up.sh --context {{KUBE_CONTEXT}} --api v1alpha2   # kagent 0.x; v1alpha3 for 1.x
