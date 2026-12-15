@@ -1,10 +1,12 @@
 # Grafana MCP in kagent: showcase, prompts and evidence
 
+Copy this entire folder into your workspace and open [WORK-AGENT-START-PROMPT.md](WORK-AGENT-START-PROMPT.md). It includes the prompts, manifests, scripts, reference evidence and a standalone MkDocs project. Run the work checks against your approved MCP endpoints and keep new receipts in `evidence-work/`.
+
 **Answer first:** yes, Grafana MCP has been tested with kagent, twice.
 
 | When | Where | What was proven | Gap |
 |---|---|---|---|
-| 8 Jun 2026 | old home-lab cluster (now retired) | Direct MCP path: `initialize`, `tools/list`, `list_datasources` (Alertmanager, Loki, Mimir, Prometheus), `query_prometheus count(up)` = 48. `RemoteMCPServer` and `grafana-evidence-agent` Accepted/Ready. See the [June lab notes](../../docs/observability/grafana-mcp-home-lab.md). | The agent never answered: the model backend was broken. |
+| 8 Jun 2026 | old home-lab cluster (now retired) | Direct MCP path: `initialize`, `tools/list`, `list_datasources` (Alertmanager, Loki, Mimir, Prometheus), `query_prometheus count(up)` = 48. `RemoteMCPServer` and `grafana-evidence-agent` Accepted/Ready. See the [June lab notes](https://github.com/davidmarkgardiner/kagent-public/blob/main/docs/observability/grafana-mcp-home-lab.md). | The agent never answered: the model backend was broken. |
 | **15 Dec 2026** | home-lab kind cluster, kagent 1.0.0-alpha17 + Substrate | **This bundle.** Direct MCP 26/26, token write-denial 3/3, agent answered 8 of 9 showcase prompts end to end (one model timeout). | One A2A task timed out, and two completed tasks gave partial answers. The 0.9 manifests passed lab server-side validation. Workplace runtime proof is pending. |
 
 Start with [`PROMPT-SHEET.md`](PROMPT-SHEET.md) (what to ask and what you get back) or the
@@ -15,7 +17,7 @@ Start with [`PROMPT-SHEET.md`](PROMPT-SHEET.md) (what to ask and what you get ba
 
 The [fleet triage guide](FLEET-TRIAGE.md) adds a read-only Agent that combines Grafana fleet and historical evidence with current Kubernetes state, Events, and logs. It includes Tempo checks for Grafana MCP 2.7.0 and three alert scenarios. The results above describe the original Grafana-only lab.
 
-Use the [dual-MCP benchmark](BENCHMARK.md) for workplace acceptance and the [MkDocs page](../agent-platform-mkdocs/docs/fleet-incident-triage.md) for the editable handbook overview.
+Use the [dual-MCP benchmark](BENCHMARK.md) for workplace acceptance and the [MkDocs page](mkdocs/docs/index.md) for the editable handbook overview.
 
 ## What Grafana MCP gives a kagent agent
 

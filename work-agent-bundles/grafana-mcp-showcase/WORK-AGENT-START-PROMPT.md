@@ -4,18 +4,19 @@ Ask the work agent to read this file from the bundle root, then follow the instr
 
 ---
 
-You are helping prove and demonstrate Grafana MCP inside our kagent platform. The
-home lab verified MCP discovery, read queries, and agent calls on 15 Dec 2026. Reproduce the read-only checks in the work environment and capture local evidence. Read [README.md](README.md) and the [prompt sheet](PROMPT-SHEET.md) first.
+Reproduce the Grafana MCP showcase in the approved workplace environment. Work from this folder. The `evidence/` directory holds the original lab and fixture receipts.
 
-For the combined Grafana and Kubernetes MCP agent, use the [fleet triage guide](FLEET-TRIAGE.md). Run its acceptance scenarios and record the evidence from both MCP routes. The steps below cover the original Grafana-only baseline.
+1. Use [FLEET-TRIAGE.md](FLEET-TRIAGE.md) to inventory both MCP routes, match the kagent API and run the single-source and dual-source investigations.
+2. Apply the three acceptance cases in [BENCHMARK.md](BENCHMARK.md). Capture the A2A state, tool receipts from both servers, queries and answers. Use the [results template](templates/RESULTS.md) for `evidence-work/RESULTS.md`.
+3. Use the Grafana-only baseline below to demonstrate the individual tools when it adds coverage. Use [PROMPT-SHEET.md](PROMPT-SHEET.md) for prompts and the original results.
+4. Update the [editable MkDocs page](mkdocs/docs/index.md) with verified results, unresolved checks, and a reference to the approved workplace evidence record. From `mkdocs/`, install `requirements.txt` in an isolated environment and run `python -m mkdocs build --strict`. Use the editable source when integrating the page into a workplace handbook.
 
-Use the [benchmark and reference result](BENCHMARK.md) as your acceptance target. Adapt the [editable MkDocs page](../agent-platform-mkdocs/docs/fleet-incident-triage.md) to the receiving environment and run the site build.
+## Safety and evidence
 
-Hard rules:
 
 - Read-only. Never create, update or delete Grafana dashboards, folders, alert
   rules, silences, contact points or annotations. Never change Kubernetes
-  workloads, RBAC, Secrets or CRDs outside the objects listed in step 2.
+  workloads, RBAC, Secrets or CRDs outside the objects listed in step 2 of the Grafana-only baseline.
 - Never print, log, commit or paste a Grafana token, kubeconfig, internal URL,
   hostname, IP or tenant ID into any file that leaves the work environment. Use
   `{{PLACEHOLDER}}` names in anything you write up.
@@ -24,7 +25,7 @@ Hard rules:
 - Stop at the first failure, read the receipt, and report it. Do not loop a
   failing agent call.
 
-Steps:
+## Grafana-only baseline
 
 1. Inventory (read-only). Report: kagent version and API group
    (`kubectl get crd agents.kagent.dev -o jsonpath='{.spec.versions[*].name}'`),
