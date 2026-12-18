@@ -67,6 +67,7 @@ git clone --depth 1 https://github.com/<org>/<repo>.git ../<repo>
 
 - For new Agent Platform documentation, slides, and carousels, use the [agent-platform-design skill](.agents/skills/agent-platform-design/SKILL.md) and its red, white, and black palette.
 - Preserve user work. This repo can have untracked local handover files; do not remove or rewrite them unless asked.
+- Observability always goes through Grafana Alloy to LGTM (Mimir, Loki, Tempo, Grafana): that is what work runs. Anything that emits telemetry opts in from the start: label `shipto.lgtm: "true"` on PodMonitors, ServiceMonitors and PrometheusRules, `prometheus.io/scrape`, `port` and `path` annotations on pods, and OTLP to Alloy for traces. Start from `observability/managed-lgtm-integration/alloy-snippets/`, and test through a real Alloy with `work-agent-bundles/agent-release-checks/tests/lgtm-lab/`, not only a plain Prometheus.
 - Keep public manifests sanitized. Replace private values with explicit placeholders.
 - Prefer deterministic GitOps/Argo/KRO/ASO flows over ad hoc `kubectl` instructions for permanent changes.
 - For agent permissions, separate chat/agent front doors from execution permissions. Agents should submit workflows; workflow service accounts should hold the resource-changing permissions.
