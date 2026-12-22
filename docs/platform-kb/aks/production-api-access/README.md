@@ -4,6 +4,8 @@ DevPod is the reported operator path for production. Entra-backed access is also
 
 **Decision.** Keep DevPod if its production workspaces provide a restricted network path and authenticate each operator individually. Consider Azure Bastion with a private admin VM if there is a gap in workspace isolation or a need for a separate privileged operations path.
 
+For application teams preparing for go-live, see the [pre-live engineering access pilot plan](pre-live-engineering-access-plan.md).
+
 ## The three access controls
 
 | Control | What to verify |
