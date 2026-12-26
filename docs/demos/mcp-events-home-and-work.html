@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Events at home and at work</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #141414;
+    --muted: #525252;
+    --paper: #fff;
+    --panel: #f6f6f6;
+    --line: #dedede;
+    --red: #e60000;
+    --link: #b00000;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+  button { font: inherit; color: inherit; }
+  button:not(:disabled) { cursor: pointer; }
+  a { color: var(--link); text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+  h1, h2, h3, p { margin: 0; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .wrap { width: min(1152px, calc(100% - 64px)); margin-inline: auto; }
+
+  .masthead { border-bottom: 1px solid var(--line); }
+  .masthead nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem 1rem; padding-block: 13px; font-size: .83rem; }
+  .masthead strong { letter-spacing: .015em; }
+  .masthead a { color: var(--muted); }
+  .hero { padding-block: 43px 30px; }
+  .hero::before { content: ""; display: block; background: var(--red); width: 44px; height: 5px; margin-bottom: 19px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -.063em; }
+  .hero p { max-width: 67ch; margin-top: 17px; color: var(--muted); font-size: clamp(1rem, 2vw, 1.17rem); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: -1px; position: relative; }
+  .tab { padding: 11px 16px; border: 1px solid var(--line); border-radius: 8px 8px 0 0; background: var(--panel); font-weight: 650; font-size: .88rem; }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .scenario { border: 1px solid var(--line); border-radius: 0 10px 10px; padding: clamp(16px, 3vw, 28px); }
+  .scenario-head { display: flex; justify-content: space-between; align-items: start; gap: 14px; margin-bottom: 19px; }
+  .scenario h2, .guide h2 { font-size: clamp(1.4rem, 3vw, 1.95rem); letter-spacing: -.037em; line-height: 1.14; }
+  .scenario-intro { color: var(--muted); margin-top: 7px; max-width: 67ch; font-size: .94rem; }
+  .status { flex-shrink: 0; border: 1px solid var(--line); border-radius: 20px; padding: 4px 10px; color: var(--muted); font-size: .74rem; font-weight: 650; white-space: nowrap; }
+
+  .flow { padding: 0; margin: 0 0 16px; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 21px; }
+  .flow li { position: relative; min-width: 0; }
+  .flow li + li::before { content: "→"; position: absolute; left: -20px; top: 50%; transform: translateY(-53%); color: var(--red); font-size: 1.11rem; font-weight: 700; }
+  .stage { display: block; width: 100%; height: 100%; min-height: 118px; padding: 12px; text-align: left; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
+  .stage:hover { border-color: var(--muted); }
+  .stage[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: inset 0 -3px var(--red); }
+  .stage-role { display: block; font-size: .67rem; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
+  .stage-title { display: block; font-weight: 720; font-size: .94rem; line-height: 1.2; margin-top: 8px; overflow-wrap: anywhere; }
+  .stage-note { display: block; font-size: .74rem; color: var(--muted); line-height: 1.32; margin-top: 5px; }
+  .stage[aria-current="step"] .stage-note { color: #e4e4e4; }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: 22px; align-items: start; padding: 17px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; }
+  .detail h3 { font-size: 1.13rem; line-height: 1.27; margin-bottom: 6px; }
+  .detail p { font-size: .89rem; color: var(--muted); }
+  .example { border-left: 2px solid var(--red); padding-left: 13px; }
+  .example .snippet-label { display: block; font-size: .73rem; font-weight: 700; }
+  pre { margin: 5px 0 0; color: var(--ink); font-size: .76rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+  .step-status { color: var(--muted); font-size: .8rem; }
+  .actions { display: flex; gap: 8px; }
+  .action { padding: 6px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; font-size: .79rem; font-weight: 650; }
+  .action:disabled { color: #737373; }
+  .next { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .guide { padding-top: 37px; }
+  .concepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .concept { border-top: 2px solid var(--red); background: var(--panel); padding: 13px 15px; }
+  .concept h3, .choice h3 { font-size: 1rem; }
+  .concept p, .choice p { margin-top: 4px; font-size: .88rem; color: var(--muted); }
+  .choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; margin-top: 8px; }
+  .choice { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  details { margin-top: 18px; border: 1px solid var(--line); border-radius: 7px; padding: 12px 15px; }
+  summary { cursor: pointer; font-weight: 670; }
+  .definitions { margin: 10px 0 0; }
+  .definitions div { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 12px; padding-block: 4px; font-size: .87rem; }
+  .definitions dt { font-weight: 700; }
+  .definitions dd { margin: 0; color: var(--muted); }
+  footer { margin-top: 34px; border-top: 1px solid var(--line); padding-block: 18px 27px; color: var(--muted); font-size: .81rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+  noscript p { border: 1px solid var(--line); padding: 15px; }
+
+  @media (max-width: 800px) {
+    .wrap { width: calc(100% - 36px); }
+    .flow { gap: 15px; }
+    .flow li + li::before { left: -14px; font-size: .9rem; }
+    .stage { padding: 10px 8px; }
+    .stage-role { font-size: .63rem; letter-spacing: .02em; }
+    .stage-title { font-size: .87rem; }
+  }
+  @media (max-width: 605px) {
+    .wrap { width: calc(100% - 28px); }
+    .hero { padding-block: 29px 22px; }
+    .hero::before { margin-bottom: 13px; }
+    .tab { padding: 8px 10px; font-size: .76rem; border-radius: 6px; }
+    .tabs { margin-bottom: 8px; gap: 5px; }
+    .scenario { border-radius: 8px; }
+    .scenario-head { flex-direction: column-reverse; gap: 8px; margin-bottom: 13px; }
+    .status { white-space: normal; }
+    .flow { grid-template-columns: 1fr; gap: 11px; }
+    .flow li + li::before { content: "↓"; top: -12px; left: 14px; transform: none; line-height: 12px; }
+    .stage { min-height: 0; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 5px 8px; align-items: baseline; padding: 8px 10px; }
+    .stage-title { margin-top: 0; }
+    .stage-note { display: none; }
+    .detail { grid-template-columns: 1fr; padding: 13px; gap: 13px; }
+    .concepts, .choices { grid-template-columns: 1fr; gap: 9px; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <nav class="wrap" aria-label="Page">
+    <strong>Agent Platform</strong>
+    <a href="#when-to-use">When to use MCP Events</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <h1 id="page-title">MCP Events at home and at work</h1>
+    <p>A failing build can wake your software factory. A restarting workload can wake Sentinel. Follow each signal to see how the agent starts, what it checks, and what it returns.</p>
+  </section>
+
+  <section aria-label="Interactive event walkthrough" id="walkthrough" hidden>
+    <div class="tabs" role="tablist" aria-label="Choose an event path">
+      <button type="button" class="tab" id="tab-home" role="tab" aria-selected="true" aria-controls="scenario">Home · Software factory</button>
+      <button type="button" class="tab" id="tab-work" role="tab" aria-selected="false" aria-controls="scenario" tabindex="-1">Work · Kagent</button>
+      <button type="button" class="tab" id="tab-grafana" role="tab" aria-selected="false" aria-controls="scenario" tabindex="-1">Work · Grafana webhook</button>
+    </div>
+
+    <div class="scenario" role="tabpanel" id="scenario" aria-labelledby="tab-home">
+      <header class="scenario-head">
+        <div>
+          <h2 id="scenario-title"></h2>
+          <p class="scenario-intro" id="scenario-intro"></p>
+        </div>
+        <span class="status" id="scenario-status"></span>
+      </header>
+
+      <ol class="flow" id="flow" aria-label="Event stages">
+        <li><button type="button" class="stage"><span class="stage-role">Source</span><span class="stage-title"></span><span class="stage-note"></span></button></li>
+        <li><button type="button" class="stage"><span class="stage-role">Delivery</span><span class="stage-title"></span><span class="stage-note"></span></button></li>
+        <li><button type="button" class="stage"><span class="stage-role">Dispatch</span><span class="stage-title"></span><span class="stage-note"></span></button></li>
+        <li><button type="button" class="stage"><span class="stage-role">Tools</span><span class="stage-title"></span><span class="stage-note"></span></button></li>
+        <li><button type="button" class="stage"><span class="stage-role">Result</span><span class="stage-title"></span><span class="stage-note"></span></button></li>
+      </ol>
+
+      <div class="detail" aria-live="polite" aria-atomic="true">
+        <div>
+          <h3 id="stage-heading"></h3>
+          <p id="stage-explanation"></p>
+        </div>
+        <div class="example">
+          <span class="snippet-label" id="example-label"></span>
+          <pre id="example"></pre>
+        </div>
+      </div>
+
+      <div class="controls">
+        <p class="step-status" id="step-status"></p>
+        <div class="actions">
+          <button type="button" class="action" id="previous">Back</button>
+          <button type="button" class="action next" id="next">Next step <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <noscript>
+    <p><strong>Home.</strong> CI reports a failed check. A subscriber asks the factory Director to investigate. A worker reads the logs, reruns the check and returns evidence for review. <strong>Work.</strong> The Sentinel detector publishes a finding. The subscriber reaches Kagent via agentgateway and A2A. Sentinel uses read-only Kubernetes MCP tools and returns a report. Enable JavaScript to step through the examples.</p>
+  </noscript>
+
+  <section class="guide" aria-labelledby="concept-title">
+    <h2 id="concept-title">What each connection does</h2>
+    <div class="concepts">
+      <article class="concept"><h3>MCP Events delivers the signal</h3><p>A subscriber discovers the events a server offers, picks one and receives matching occurrences.</p></article>
+      <article class="concept"><h3>Dispatch starts the job</h3><p>The home factory can use its queue. The Kagent route uses A2A <code>SendMessage</code> through agentgateway.</p></article>
+      <article class="concept"><h3>Tools gather evidence</h3><p>Once running, the agent can read CI logs or use Kubernetes MCP to inspect a workload. Tool access comes from its own permissions.</p></article>
+    </div>
+  </section>
+
+  <section class="guide" id="when-to-use">
+    <h2>Where MCP Events earns its place</h2>
+    <div class="choices">
+      <article class="choice"><h3>Several consumers need different events</h3><p>Consider an MCP Events server. The factory Director could subscribe to failed builds while a release agent subscribes to completed reviews.</p></article>
+      <article class="choice"><h3>One source already has a webhook</h3><p>Use it directly for a fixed destination. Grafana already sent alerts to Sentinel through agentgateway in the lab. An adapter would be needed to republish those alerts as MCP Events.</p></article>
+      <article class="choice"><h3>A workflow or broker already runs the job</h3><p>Keep the existing queue or Kafka route. Use Argo when the work needs explicit steps and service accounts. Flux keeps reconciling declared cluster state.</p></article>
+      <article class="choice"><h3>The subscriber has to survive restarts</h3><p>Record source, subscription scope, event ID and resulting task ID. Verify replay or catch-up before relying on it. A laptop-only listener stops receiving while asleep.</p></article>
+    </div>
+    <details>
+      <summary>How does an event get delivered?</summary>
+      <dl class="definitions">
+        <div><dt>Poll</dt><dd>The client asks the server for new events, using a cursor when available.</dd></div>
+        <div><dt>Push</dt><dd>The server sends events on an open stream. The Sentinel PoC used this mode over stdio inside the bridge.</dd></div>
+        <div><dt>Webhook</dt><dd>The server sends HTTP requests to a callback that the MCP client registered. The Grafana example above is a regular webhook configured in Grafana.</dd></div>
+      </dl>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="https://modelcontextprotocol.org/extensions/events/overview">MCP Events specification overview</a>
+    <a href="https://github.com/davidmarkgardiner/kagent-work-bundles/blob/main/sentinel-lgtm-events-airgap/docs/evidence.md">22 December Proxmox evidence</a>
+    <a href="https://github.com/davidmarkgardiner/kagent-work-bundles/blob/main/sentinel-lgtm-events-airgap/docs/mcp-events.md">Sentinel setup guide</a>
+    <a href="https://github.com/davidmarkgardiner/kagent-public/blob/main/work-agent-bundles/sentinel-lgtm-events-airgap/docs/visual.html">Original lab walkthrough</a>
+  </div>
+</footer>
+
+<script>
+  const scenarios = {
+    home: {
+      title: "A failed build wakes the factory",
+      intro: "A proposed home setup. GitHub Actions reports a failing check and the factory Director assigns a worker to investigate the failed commit.",
+      status: "Illustrative home design",
+      stages: [
+        {
+          title: "GitHub Actions", note: "A check fails on a commit",
+          explanation: "GitHub Actions finishes a check. In this design an adapter receives the CI webhook and publishes a small ci.failed event through an MCP Events server.",
+          exampleLabel: "Illustrative event", example: '{\n  "name": "ci.failed",\n  "data": { "repo": "demo-app", "run": 481 }\n}'
+        },
+        {
+          title: "MCP Events", note: "Subscriber receives the failure",
+          explanation: "The factory subscriber discovers ci.failed and subscribes for the repositories it handles. The event identifies the run to investigate. CI logs stay in the CI system.",
+          exampleLabel: "Subscription example", example: 'Event     ci.failed\nFilter    repo = demo-app\nDelivery  push'
+        },
+        {
+          title: "Factory Director", note: "Queues a triage job",
+          explanation: "The subscriber checks the repository and event identity, then asks the Director to enqueue one bounded triage task. The Director can assign an isolated worker and track its run ID in the factory.",
+          exampleLabel: "Example queue entry", example: 'Task      Investigate CI run 481\nScope     demo-app at commit 7f42ac1\nOutput    Diagnosis and test evidence'
+        },
+        {
+          title: "Worker tools", note: "Read logs and rerun the check",
+          explanation: "A coding worker reads the failed job log, checks out the failed commit in an isolated worktree, and reruns the failing test. It can prepare a patch as part of an approved repair task.",
+          exampleLabel: "Example evidence", example: 'Check     unit-tests\nFailure   test_config_defaults\nReplayed  yes, same assertion'
+        },
+        {
+          title: "Review in the factory", note: "Diagnosis and test evidence",
+          explanation: "The Director records the result against the original event and CI run. A merge or deployment follows the existing review and approval workflow.",
+          exampleLabel: "Example outcome", example: 'Result    CI failure reproduced\nEvidence  Failed assertion + test output\nNext      Review proposed fix'
+        }
+      ]
+    },
+    work: {
+      title: "A restarting workload wakes Sentinel",
+      intro: "The work design follows the Proxmox PoC. The lab verified a one-shot push subscription and a completed investigation. Workplace AKS, Istio and restart recovery still need testing.",
+      status: "Proxmox PoC · 22 Dec 2026",
+      stages: [
+        {
+          title: "Sentinel detector", note: "Finds a restarting deployment",
+          explanation: "The detector produces a scoped report on a lab Deployment. The bridge publisher uses the report to emit cluster.certification.failed.",
+          exampleLabel: "Simplified lab event", example: '{\n  "name": "cluster.certification.failed",\n  "data": { "resource": "whisky-app",\n            "finding": "restarting" }\n}'
+        },
+        {
+          title: "MCP Events", note: "Matches one occurrence",
+          explanation: "The subscriber discovers the event, subscribes for the lab cluster and receives it over stdio push. The lab sent an extra copy plus a different cluster’s event. Exactly one occurrence reached dispatch.",
+          exampleLabel: "Observed delivery", example: 'Mode           push over stdio\nMatches        1\nExtra dispatch 0'
+        },
+        {
+          title: "agentgateway → A2A", note: "Starts sentinel-investigator",
+          explanation: "The bridge sends the vetted finding to /sentinel. Agentgateway routes the A2A request to the existing Sentinel investigator. The bridge is the MCP Events subscriber.",
+          exampleLabel: "Request shape", example: 'POST /sentinel\nA2A SendMessage\nAgent  sentinel-investigator'
+        },
+        {
+          title: "Kubernetes MCP", note: "Reads workload evidence",
+          explanation: "Sentinel uses its existing read-only Kubernetes MCP tools to inspect the workload and its logs. The lab task history recorded the evidence calls.",
+          exampleLabel: "Observed tool use", example: '6 Kubernetes MCP calls\nEvaluator handoff recorded'
+        },
+        {
+          title: "Sentinel report", note: "Names the missing setting",
+          explanation: "The completed task named the missing WHISKY_DB_URL setting in the deliberately broken lab deployment. A workflow can consume the report and apply its own approval rules before making changes.",
+          exampleLabel: "Observed result", example: 'TASK_STATE_COMPLETED\nCause  missing WHISKY_DB_URL'
+        }
+      ]
+    },
+    grafana: {
+      title: "A Grafana alert wakes the same agent",
+      intro: "The lab also verified the direct webhook route. This is the simpler route when an existing Grafana alert already supplies the trigger.",
+      status: "Proxmox lab · 22 Dec 2026",
+      stages: [
+        {
+          title: "Grafana Alerting", note: "Evaluates a Prometheus series",
+          explanation: "Grafana checks a Prometheus metric for the lab fixture. The scoped deployment had zero available replicas and the rule became firing.",
+          exampleLabel: "Observed alert condition", example: 'Deployment          whisky-app\nAvailable replicas  0\nRule state          firing'
+        },
+        {
+          title: "Grafana webhook", note: "Sends an HTTP request",
+          explanation: "The alert contact point posts its regular Grafana payload to /lgtm. Grafana already provides delivery for this fixed trigger.",
+          exampleLabel: "Webhook destination", example: 'POST /lgtm\nBody  Grafana alert notification'
+        },
+        {
+          title: "agentgateway → A2A", note: "Acknowledges task submission",
+          explanation: "Agentgateway transforms the webhook into an asynchronous A2A request. Grafana gets an acknowledgement while the existing Sentinel agent investigates.",
+          exampleLabel: "Observed acknowledgement", example: 'HTTP 200\nTASK_STATE_SUBMITTED'
+        },
+        {
+          title: "Kubernetes MCP", note: "Reads live workload evidence",
+          explanation: "Sentinel gathers Kubernetes evidence using the same read-only tools as in the MCP Events path. The task history records those calls.",
+          exampleLabel: "Observed tool use", example: '6 Kubernetes MCP calls'
+        },
+        {
+          title: "A2A GetTask", note: "Confirms the investigation finished",
+          explanation: "The lab used the task ID to read back a separate A2A GetTask result. That confirmed both task completion and the missing setting.",
+          exampleLabel: "Observed result", example: 'TASK_STATE_COMPLETED\nCause  missing WHISKY_DB_URL'
+        }
+      ]
+    }
+  };
+
+  const walkthrough = document.getElementById("walkthrough");
+  const tabs = [...walkthrough.querySelectorAll('[role="tab"]')];
+  const stages = [...walkthrough.querySelectorAll(".stage")];
+  const previous = document.getElementById("previous");
+  const next = document.getElementById("next");
+  let activeTab = 0;
+  let activeStage = 0;
+
+  function setText(id, text) {
+    document.getElementById(id).textContent = text;
+  }
+
+  function selectStage(index) {
+    activeStage = index;
+    const scenario = scenarios[tabs[activeTab].id.slice(4)];
+    const stage = scenario.stages[index];
+    stages.forEach((button, position) => {
+      if (position === index) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    setText("stage-heading", stage.title);
+    setText("stage-explanation", stage.explanation);
+    setText("example-label", stage.exampleLabel);
+    setText("example", stage.example);
+    setText("step-status", `Step ${index + 1} of ${stages.length}`);
+    previous.disabled = index === 0;
+    next.textContent = index === stages.length - 1 ? "Restart ↺" : "Next step →";
+  }
+
+  function selectTab(index) {
+    activeTab = index;
+    const tab = tabs[index];
+    const scenario = scenarios[tab.id.slice(4)];
+    tabs.forEach((button, position) => {
+      button.setAttribute("aria-selected", position === index);
+      button.tabIndex = position === index ? 0 : -1;
+    });
+    document.getElementById("scenario").setAttribute("aria-labelledby", tab.id);
+    setText("scenario-title", scenario.title);
+    setText("scenario-intro", scenario.intro);
+    setText("scenario-status", scenario.status);
+    stages.forEach((button, position) => {
+      button.querySelector(".stage-title").textContent = scenario.stages[position].title;
+      button.querySelector(".stage-note").textContent = scenario.stages[position].note;
+    });
+    selectStage(0);
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectTab(index));
+    tab.addEventListener("keydown", (event) => {
+      const positions = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      };
+      if (!Object.hasOwn(positions, event.key)) return;
+      event.preventDefault();
+      const position = positions[event.key];
+      selectTab(position);
+      tabs[position].focus();
+    });
+  });
+  stages.forEach((button, index) => button.addEventListener("click", () => selectStage(index)));
+  previous.addEventListener("click", () => selectStage(activeStage - 1));
+  next.addEventListener("click", () => selectStage((activeStage + 1) % stages.length));
+  selectTab(0);
+  walkthrough.hidden = false;
+</script>
+</body>
+</html>
