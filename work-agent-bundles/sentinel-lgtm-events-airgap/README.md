@@ -1,5 +1,7 @@
 # Sentinel and LGTM events · air-gap work bundle
 
+**Persistent Sentinel findings.** Use [the queue runbook](docs/queued-sentinel.md) to save approved findings, group repeats, enforce daily caps, and send one investigation at a time.
+
 **MCP Events with Sentinel.** Open [the HTML presentation](docs/sentinel-event-presentation.html) in a browser. Use [the delivery runbook](docs/delivery-pilot.md) to prove one real app finding reaches kagent.
 
 **Start with [the work-agent front sheet](WORK-AGENT-START.md).** Read [the setup guide](docs/setup.md), [the air-gap import list](docs/airgap.md), and [the verification plan](docs/verify.md). [Open the interactive walkthrough](docs/visual.html) in a browser after downloading the folder.

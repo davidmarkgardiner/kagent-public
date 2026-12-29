@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sentinel-queue
+  namespace: {{EVENT_NAMESPACE}}
+spec:
+  accessModes: [ReadWriteOncePod]
+  storageClassName: {{QUEUE_STORAGE_CLASS}}
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-queue
+  namespace: {{EVENT_NAMESPACE}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sentinel-queue}
+  template:
+    metadata:
+      labels: {app: sentinel-queue}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: queue
+          image: {{EVENT_IMAGE}}
+          command: ["node", "queue/server.mjs"]
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: QUEUE_HOST, value: "0.0.0.0"}
+            - {name: QUEUE_DB, value: /data/sentinel-queue.sqlite}
+            - {name: NODE_EXTRA_CA_CERTS, value: /trust/ca.crt}
+            - name: SENTINEL_EVENT_URL
+              valueFrom:
+                configMapKeyRef: {name: sentinel-queue-settings, key: a2a-url}
+            - name: QUEUE_TARGETS
+              valueFrom:
+                configMapKeyRef: {name: sentinel-queue-settings, key: targets.json}
+            - name: QUEUE_SENDER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: sentinel-queue-credentials, key: sender}
+            - name: QUEUE_OPERATOR_TOKEN
+              valueFrom:
+                secretKeyRef: {name: sentinel-queue-credentials, key: operator}
+            - name: LAB_EVENT_TOKEN
+              valueFrom:
+                secretKeyRef: {name: sentinel-queue-credentials, key: a2a}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: state, mountPath: /data}
+            - {name: trust, mountPath: /trust, readOnly: true}
+      volumes:
+        - name: state
+          persistentVolumeClaim: {claimName: sentinel-queue}
+        - name: trust
+          configMap: {name: sentinel-queue-ca}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-queue
+  namespace: {{EVENT_NAMESPACE}}
+spec:
+  type: ClusterIP
+  selector: {app: sentinel-queue}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

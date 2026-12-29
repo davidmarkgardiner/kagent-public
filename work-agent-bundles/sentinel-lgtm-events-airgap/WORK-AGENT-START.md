@@ -1,5 +1,7 @@
 # Work-agent start here
 
+**For the persistent queue pilot, start with [the queue runbook](docs/queued-sentinel.md).** Build the updated bridge image once, stage one persistent worker, connect one approved Sentinel app, and prove the cap and restart behaviour before enabling a ticket destination. The optional MCP Events adapter feeds the same queue.
+
 For the **Sentinel delivery-only pilot**, use [the delivery runbook](docs/delivery-pilot.md). For a walk-through you can present, download and open [the HTML presentation](docs/sentinel-event-presentation.html).
 
 **Task for the work agent.** On one named non-production cluster, use the existing read-only Sentinel agent and a deliberately failing pilot Deployment. Build and import the pinned bridge image, stage a private route through the sanctioned front door, and deliver one detector finding. Capture the exact input from the kagent task and match it to the source event ID and workload. Report the fixture state, sender authorization checks, task receipt, and cleanup. Keep credentials and raw task histories inside work. Use the same proof sequence from a second cluster only after the first run passes and the target route and scope are approved.

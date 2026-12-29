@@ -1,5 +1,13 @@
 # Proxmox evidence
 
+## 29 December 2026 · persistent queue proof
+
+- **Lab delivery.** The existing Whisky fixture entered `CrashLoopBackOff`. A local Sentinel scanner produced one finding. Two runs through the MCP Events adapter updated the same queued incident while the A2A relay was disabled. The SQLite queue retained that incident across a forced process restart.
+- **Agent receipt.** When the local relay was enabled, the queue sent one accepted task through the existing authenticated agentgateway route. kagent `GetTask` returned the matching incident ID, source event ID, workload, and failure class while the task was working. The fixture was restored to zero and its pod was removed.
+- **Local checks.** Five queue tests passed, including daily caps, explicit retry, single active task, persisted task state, ambiguous acknowledgement recovery, and the MCP Events adapter. A separate test replaced the non-root Linux image's container with its data volume attached and read back the same queued incident. The original one-shot Events fixture also passed.
+
+The queue process ran on the lab operator's machine for live delivery. The workplace PVC, private ingress, and ticket upsert remain target-side checks. No ticket was created in this run.
+
 ## 29 December 2026 · live delivery proof
 
 The existing lab ran kagent 1.0.0-alpha17 and agentgateway 1.7.0. The bridge ran on the operator's machine and sent A2A through the lab's authenticated gateway Service using a local relay.

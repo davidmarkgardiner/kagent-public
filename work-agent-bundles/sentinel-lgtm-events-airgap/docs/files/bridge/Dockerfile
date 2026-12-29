@@ -3,7 +3,8 @@ FROM ${NODE_BASE}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
-COPY events.mjs dispatch.mjs ./
-RUN chmod 0555 dispatch.mjs
+COPY events.mjs dispatch.mjs queue-submit.mjs ./
+COPY queue/ ./queue/
+RUN chmod 0555 dispatch.mjs queue-submit.mjs && install -d -o 1000 -g 1000 -m 0700 /data
 USER 1000:1000
 ENTRYPOINT ["node", "events.mjs"]

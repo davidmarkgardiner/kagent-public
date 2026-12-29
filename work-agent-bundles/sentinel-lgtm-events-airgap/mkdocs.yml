@@ -10,6 +10,7 @@ theme:
 extra_css: [styles.css]
 nav:
   - Start here: index.md
+  - Persistent Sentinel queue: queued-sentinel.md
   - MCP Events for Sentinel: mcp-events.md
   - Prove delivery to kagent: delivery-pilot.md
   - Air-gap import: airgap.md

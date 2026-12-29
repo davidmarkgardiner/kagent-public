@@ -28,6 +28,7 @@ def validate(key, value):
         "GATEWAY_DIGEST": DIGEST,
         "EVENT_IMAGE": rf"{FQDN}(?::[0-9]{{1,5}})?/[a-z0-9._/-]+@{DIGEST}",
         "FIXTURE_IMAGE": rf"{FQDN}(?::[0-9]{{1,5}})?/[a-z0-9._/-]+@{DIGEST}",
+        "QUEUE_STORAGE_CLASS": rf"{LABEL}(?:\.{LABEL})*",
         "ISTIO_GATEWAY": rf"{LABEL}/{LABEL}",
         "GATEWAY_REPOSITORY": r"[a-z0-9]+(?:[._/-][a-z0-9]+)*",
         "GATEWAY_TAG": r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}",
@@ -48,7 +49,11 @@ def main():
     parser.add_argument("--delivery-only", action="store_true", help="Request asynchronous A2A delivery for the publisher Job")
     parser.add_argument("--fixture", action="store_true")
     parser.add_argument("--controller-network-policy", action="store_true")
+    parser.add_argument("--queue-only", action="store_true", help="Render the persistent Sentinel queue")
     args = parser.parse_args()
+    if args.queue_only and any((args.publisher, args.delivery_only, args.istio,
+                                args.fixture, args.controller_network_policy)):
+        parser.error("--queue-only cannot be combined with the one-shot pilot flags")
     if args.delivery_only and not args.publisher:
         parser.error("--delivery-only requires --publisher")
     values = json.loads(args.values.read_text())
@@ -72,7 +77,18 @@ def main():
         validate(key, value)
         return json.dumps(value)
 
-    rendered = {name: TOKEN.sub(replace, (HERE / name).read_text()) for name in files}
+    if args.queue_only:
+        rendered = {"queue.yaml": TOKEN.sub(replace, (HERE / "queue.yaml").read_text())}
+    else:
+        rendered = {name: TOKEN.sub(replace, (HERE / name).read_text()) for name in files}
+        rendered["grafana-rule.json"] = render_alert(values)
+    args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
+    for name, content in rendered.items():
+        (args.output / name).write_text(content)
+    print(f"Rendered {len(rendered)} files in {args.output}")
+
+
+def render_alert(values):
     rule = json.loads((HERE.parent / "lab" / "grafana-rule.json").read_text())
     for key in ("PROMETHEUS_UID", "FIXTURE_NAMESPACE", "FIXTURE_WORKLOAD", "GRAFANA_ALERTNAME"):
         validate(key, values.get(key))
@@ -87,12 +103,7 @@ def main():
     rule["notification_settings"]["receiver"] = "sentinel-event-pilot"
     rule["labels"]["lab"] = "sentinel-event-pilot"
     rule["annotations"]["summary"] = "The configured pilot deployment has no available replicas"
-    rendered["grafana-rule.json"] = json.dumps(rule, indent=2) + "\n"
-
-    args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
-    for name, content in rendered.items():
-        (args.output / name).write_text(content)
-    print(f"Rendered {len(rendered)} files in {args.output}")
+    return json.dumps(rule, indent=2) + "\n"
 
 
 if __name__ == "__main__":
