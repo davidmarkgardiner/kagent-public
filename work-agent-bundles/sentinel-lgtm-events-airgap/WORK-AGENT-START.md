@@ -1,6 +1,12 @@
 # Work-agent start here
 
-For the **MCP Events integration**, start with [the focused Sentinel guide](docs/mcp-events.md). The broader run below also covers the separate Grafana webhook proof.
+For the **Sentinel delivery-only pilot**, use [the delivery runbook](docs/delivery-pilot.md). For a walk-through you can present, download and open [the HTML presentation](docs/sentinel-event-presentation.html).
+
+**Task for the work agent.** On one named non-production cluster, use the existing read-only Sentinel agent and a deliberately failing pilot Deployment. Build and import the pinned bridge image, stage a private route through the sanctioned front door, and deliver one detector finding. Capture the exact input from the kagent task and match it to the source event ID and workload. Report the fixture state, sender authorization checks, task receipt, and cleanup. Keep credentials and raw task histories inside work. Use the same proof sequence from a second cluster only after the first run passes and the target route and scope are approved.
+
+## Broader run with Grafana
+
+For the protocol and image context, read [the focused Sentinel guide](docs/mcp-events.md). Use the steps below if you are also proving the separate Grafana webhook or the completed investigation.
 
 Goal: prove that a single firing Grafana alert and a single MCP Events finding can invoke the existing read-only Sentinel agent on a named non-production cluster. Preserve the sanctioned agent entry point, network boundaries, model route and tool policy.
 

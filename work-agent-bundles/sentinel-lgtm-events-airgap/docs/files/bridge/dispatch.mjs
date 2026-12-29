@@ -12,6 +12,7 @@ if (!token || (endpoint.protocol !== 'https:' && !(loopback && endpoint.protocol
 }
 const targetNamespace = process.env.SENTINEL_TARGET_NAMESPACE ?? 'sentinel-event-lab';
 const targetDeployment = process.env.SENTINEL_TARGET_DEPLOYMENT ?? 'whisky-app';
+const deliveryOnly = process.env.SENTINEL_DELIVERY_ONLY === '1';
 
 let input = '';
 for await (const chunk of process.stdin) {
@@ -33,10 +34,15 @@ const finding = {
 };
 const request = JSON.stringify({
   jsonrpc: '2.0', id: event.eventId, method: 'SendMessage',
-  params: { message: {
-    messageId: randomUUID(), role: 'ROLE_USER',
-    parts: [{ text: 'Investigate this lab finding with live read-only Kubernetes tools.\n' + JSON.stringify(finding) }]
-  } }
+  params: {
+    ...(deliveryOnly ? { configuration: { returnImmediately: true } } : {}),
+    message: {
+      messageId: randomUUID(), role: 'ROLE_USER',
+      parts: [{ text: deliveryOnly
+        ? 'Acknowledge receipt of this pilot finding.\n' + JSON.stringify(finding)
+        : 'Investigate this lab finding with live read-only Kubernetes tools.\n' + JSON.stringify(finding) }]
+    }
+  }
 });
 
 let receipt;
@@ -60,4 +66,6 @@ if (process.env.SENTINEL_RECEIPT_FILE) {
 const task = receipt.result?.task;
 const state = task?.status?.state;
 console.log(JSON.stringify({ proof: 'gateway-to-sentinel', state, taskId: task?.id, a2aError: receipt.error?.code }));
-process.exitCode = state === 'TASK_STATE_COMPLETED' ? 0 : 1;
+const accepted = typeof task?.id === 'string' && task.id.length > 0 &&
+  ['TASK_STATE_SUBMITTED', 'TASK_STATE_WORKING', 'TASK_STATE_COMPLETED'].includes(state);
+process.exitCode = (deliveryOnly ? accepted : state === 'TASK_STATE_COMPLETED') ? 0 : 1;

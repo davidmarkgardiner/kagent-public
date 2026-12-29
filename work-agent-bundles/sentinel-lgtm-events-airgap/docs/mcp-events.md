@@ -2,6 +2,8 @@
 
 **Build and import one image for the pilot.** It contains a small MCP Events publisher and subscriber. Run it as a one-shot Kubernetes Job. Reuse the existing Sentinel agent, agentgateway, and Sentinel's read-only Kubernetes MCP server.
 
+Use [the delivery runbook](delivery-pilot.md) to prove the JSON reached kagent without waiting for an investigation. Use [the HTML presentation](sentinel-event-presentation.html) to explain the image and routing choices.
+
 ```text
 Sentinel detector finds a broken workload and writes a report
                             ↓

@@ -45,9 +45,12 @@ def main():
     parser.add_argument("output", type=Path, help="A new private output directory")
     parser.add_argument("--istio", action="store_true")
     parser.add_argument("--publisher", action="store_true")
+    parser.add_argument("--delivery-only", action="store_true", help="Request asynchronous A2A delivery for the publisher Job")
     parser.add_argument("--fixture", action="store_true")
     parser.add_argument("--controller-network-policy", action="store_true")
     args = parser.parse_args()
+    if args.delivery_only and not args.publisher:
+        parser.error("--delivery-only requires --publisher")
     values = json.loads(args.values.read_text())
     validate("EVENT_NAMESPACE", values.get("EVENT_NAMESPACE"))
     values["GATEWAY_FQDN"] = f"sentinel-events.{values['EVENT_NAMESPACE']}.svc.cluster.local"
@@ -55,6 +58,7 @@ def main():
     if args.publisher:
         validate("EVENT_HOST", values.get("EVENT_HOST"))
         values["EVENT_SENDER_URL"] = f"https://{values['EVENT_HOST']}/sentinel"
+        values["EVENT_DELIVERY_ONLY"] = "1" if args.delivery_only else "0"
 
     files = ["gateway.yaml"]
     files += ["istio.yaml"] if args.istio else []

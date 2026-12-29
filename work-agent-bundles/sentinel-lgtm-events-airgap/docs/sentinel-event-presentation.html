@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>From an app fault to a kagent receipt</title>
+<style>
+:root { color-scheme: light; --ink: #141414; --muted: #383838; --red: #b90000; --line: #dedede; --paper: #f6f6f6; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #fff; color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+a { color: var(--red); text-underline-offset: .18em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+[hidden] { display: none !important; }
+.shell { width: min(100% - 3rem, 75rem); margin: auto; }
+header { border-bottom: 1px solid var(--line); }
+header .shell { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+header strong { letter-spacing: -.02em; }
+header a { font-size: .9rem; }
+main { padding-block: clamp(1.6rem, 5vw, 4rem) 1rem; }
+.slide { min-height: 28rem; }
+.slide + .slide { margin-top: 3rem; }
+.slide::before { content: ""; display: block; width: 3.5rem; height: .3rem; background: #e60000; margin-bottom: 1.15rem; }
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2 { text-wrap: balance; font-weight: 760; line-height: 1.04; letter-spacing: -.055em; }
+h1 { font-size: clamp(2.7rem, 6.7vw, 5.85rem); max-width: 14ch; }
+h2 { font-size: clamp(2.15rem, 5vw, 4.2rem); }
+.lead { font-size: clamp(1.12rem, 2.15vw, 1.45rem); color: var(--muted); margin-top: 1rem; max-width: 65ch; }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; list-style: none; margin: 1.8rem 0 0; padding: 0; }
+.node, .card { border: 1px solid var(--line); background: var(--paper); padding: 1.05rem; border-radius: .6rem; }
+.node { position: relative; display: grid; gap: .35rem; align-content: center; min-height: 6.6rem; }
+.node strong, h3 { font-size: 1.15rem; line-height: 1.23; }
+.node span, .card p { color: var(--muted); }
+.node + .node::before { content: ""; position: absolute; width: 1rem; height: .75rem; top: calc(50% - .375rem); left: -1.22rem; background: #e60000; clip-path: polygon(0 42%, 64% 42%, 64% 0, 100% 50%, 64% 100%, 64% 58%, 0 58%); }
+.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+.dark span, .dark p { color: #ededed; }
+.callout { margin-top: 1.4rem; padding: .8rem 0 .8rem 1rem; border-left: 3px solid #e60000; font-size: 1.08rem; max-width: 72ch; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem; margin-top: 1.35rem; }
+.pair .card > p { margin-top: .55rem; }
+.box { position: relative; border: 2px solid var(--ink); border-radius: .8rem; padding: 1rem; margin-top: 1.4rem; }
+.box > h3 { font-size: 1.25rem; }
+.box .flow { grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: .8rem; }
+.box .node { min-height: 5.6rem; }
+.box .dark + .node::before { background: #e60000; }
+.lanes { display: grid; gap: .85rem; margin-top: 1.4rem; }
+.lane { display: grid; grid-template-columns: 11rem 1fr; align-items: center; gap: 1rem; }
+.lane .flow { margin: 0; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.lane .node { min-height: 4.7rem; }
+.lane strong { display: block; }
+.payload { margin-top: 1.3rem; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .85rem; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.payload pre { padding: 1.1rem; border-radius: .6rem; background: var(--ink); color: #fff; font-size: clamp(.82rem, 1.4vw, 1rem); line-height: 1.6; }
+.payload .card p + p { margin-top: .7rem; }
+.payload .card h3 { margin-bottom: .55rem; }
+.steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; margin: 1.4rem 0 0; padding: 0; }
+.steps li { counter-increment: step; }
+.steps .card::before { content: counter(step); display: grid; place-items: center; background: var(--ink); color: #fff; font-weight: 650; width: 1.7rem; height: 1.7rem; border-radius: 50%; margin-bottom: .6rem; }
+.steps .card p { margin-top: .4rem; }
+footer { margin-top: 1.65rem; padding-bottom: 1.4rem; }
+.controls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .85rem; align-items: center; border-top: 1px solid var(--line); padding-top: 1rem; }
+.controls > button { padding: .55rem .85rem; border: 1px solid var(--line); background: #fff; border-radius: .35rem; min-height: 2.75rem; cursor: pointer; }
+.controls > button:last-child { background: var(--ink); color: #fff; border-color: var(--ink); }
+.controls > button:disabled { cursor: default; opacity: .45; }
+.slide-nav { display: flex; align-items: center; justify-content: center; gap: .35rem; }
+.slide-nav button { border: 1px solid var(--line); border-radius: 50%; background: #fff; width: 2rem; height: 2rem; cursor: pointer; }
+.slide-nav button[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#position { text-align: center; margin-top: .45rem; font-size: .9rem; color: var(--muted); }
+.slide:focus { outline: none; }
+@media (max-width: 800px) {
+  .lane { grid-template-columns: 1fr; gap: .45rem; }
+}
+@media (max-width: 600px) {
+  .shell { width: calc(100% - 2rem); }
+  .slide { min-height: 0; }
+  .flow, .box .flow, .lane .flow { grid-template-columns: 1fr; gap: 1.2rem; }
+  .node, .box .node, .lane .node { min-height: 0; }
+  .node + .node::before { top: -.95rem; left: calc(50% - .5rem); transform: rotate(90deg); }
+  .pair, .payload, .steps { grid-template-columns: 1fr; }
+  .controls { grid-template-columns: 1fr 1fr; }
+  .slide-nav { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print {
+  .shell { width: 100%; }
+  header, footer { display: none; }
+  main { padding: 0; }
+  .slide[hidden] { display: block !important; }
+  .slide { break-after: page; min-height: 0; }
+  .slide + .slide { margin-top: 0; }
+  .slide:last-child { break-after: auto; }
+  .node, .card, pre { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell"><strong>Sentinel and kagent</strong><a href="https://github.com/davidmarkgardiner/kagent-public/blob/main/work-agent-bundles/sentinel-lgtm-events-airgap/WORK-AGENT-START.md">Work-agent handoff</a></div>
+</header>
+<main class="shell">
+  <section class="slide" id="overview" aria-labelledby="overview-title" tabindex="-1">
+    <h1 id="overview-title">From an app fault to a kagent receipt</h1>
+    <p class="lead">Sentinel detects a real failure. A connector sends a small JSON finding. The pilot passes when kagent records that same finding.</p>
+    <ol class="flow" aria-label="The four steps from failure to receipt">
+      <li class="node"><strong>App fails</strong><span>A pilot pod enters CrashLoopBackOff.</span></li>
+      <li class="node"><strong>Sentinel detects</strong><span>A scoped check writes a JSON finding.</span></li>
+      <li class="node dark"><strong>Bridge sends</strong><span>MCP Events inside the bridge. A2A out.</span></li>
+      <li class="node"><strong>kagent receives</strong><span>Read back the task and match the finding.</span></li>
+    </ol>
+    <p class="callout"><strong>In one sentence.</strong> We can wake the right agent when a specific app fails and show exactly what the agent received.</p>
+  </section>
+  <section class="slide" id="image" aria-labelledby="image-title" tabindex="-1">
+    <h2 id="image-title">What runs in the bridge image?</h2>
+    <p class="lead">MCP Events is a protocol. Our pilot builds one container image to run the code that speaks it.</p>
+    <div class="box">
+      <h3>One container image · one Kubernetes Job</h3>
+      <ol class="flow" aria-label="Programs packaged inside the bridge image">
+        <li class="node"><strong>Publisher</strong><span>Reads the detector report and emits the event over stdio.</span></li>
+        <li class="node dark"><strong>Subscriber</strong><span>Checks the event type and workload scope. Drops the repeat.</span></li>
+        <li class="node"><strong>A2A sender</strong><span>Puts the selected JSON into a message and POSTs it.</span></li>
+      </ol>
+    </div>
+    <div class="pair">
+      <div class="card"><h3>First pilot</h3><p>Start the Job with one prepared Sentinel report. The detector and kagent run separately.</p></div>
+      <div class="card"><h3>Continuous delivery</h3><p>Give the detector a publishing path and keep a subscriber running. Reuse a native Events publisher if the source supplies one.</p></div>
+    </div>
+    <p class="callout">An app that already sends the approved A2A message can use the ingress directly. Use the bridge to prove MCP Events.</p>
+  </section>
+  <section class="slide" id="routing" aria-labelledby="routing-title" tabindex="-1">
+    <h2 id="routing-title">Where does the VirtualService fit?</h2>
+    <p class="lead">The bridge sends an A2A HTTP request after it receives the MCP event. Istio can route that HTTP request to the gateway.</p>
+    <div class="lanes">
+      <div class="lane"><h3>Same-cluster pilot</h3>
+        <ol class="flow" aria-label="Same-cluster route">
+          <li class="node"><strong>Bridge</strong></li>
+          <li class="node dark"><strong>Internal agentgateway</strong></li>
+          <li class="node"><strong>kagent A2A</strong></li>
+        </ol>
+      </div>
+      <div class="lane"><h3>Cross-cluster pilot</h3>
+        <ol class="flow" aria-label="Cross-cluster route">
+          <li class="node"><strong>Source cluster</strong><span>Detector and bridge</span></li>
+          <li class="node dark"><strong>Private HTTPS ingress</strong><span>Istio Gateway and VirtualService if used</span></li>
+          <li class="node"><strong>Agent cluster</strong><span>agentgateway or approved A2A front door</span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="callout"><strong>Test where the sender runs.</strong> From the source cluster, verify DNS, TLS, sender identity, and the exact route to the named agent. The bundled Job expects HTTPS.</p>
+  </section>
+  <section class="slide" id="receipt" aria-labelledby="receipt-title" tabindex="-1">
+    <h2 id="receipt-title">How do we know kagent got it?</h2>
+    <p class="lead">Match the source event ID and workload to the inbound user message in the task read-back.</p>
+    <div class="payload">
+      <pre aria-label="Example finding JSON">{
+  "incident_key": "demo/sentinel-lab/pilot/Deployment/whisky/crashloop",
+  "namespace": "pilot",
+  "kind": "Deployment",
+  "name": "whisky",
+  "finding_type": "crashloop",
+  "source_event_id": "example-event-id"
+}</pre>
+      <div class="card"><h3>Three pieces of evidence</h3>
+        <p><strong>At Sentinel.</strong> The detector found the intended Deployment.</p>
+        <p><strong>At the bridge.</strong> One event matched and produced one accepted task.</p>
+        <p><strong>At kagent.</strong> The recorded inbound JSON contains that same event ID and workload.</p>
+      </div>
+    </div>
+    <p class="callout">The first milestone is delivery. Agent triage is a separate test. It can later use read-only Kubernetes MCP to query the source cluster.</p>
+  </section>
+  <section class="slide" id="pilot" aria-labelledby="pilot-title" tabindex="-1">
+    <h2 id="pilot-title">Prove one fault first</h2>
+    <p class="lead">Use the existing read-only Sentinel agent and a disposable app with a deliberately missing setting.</p>
+    <ol class="steps">
+      <li class="card"><h3>Choose the target</h3><p>Use a named local or non-production cluster and confirm the agent's A2A endpoint.</p></li>
+      <li class="card"><h3>Start the fixture</h3><p>A live pod fails because its test setting is missing. Capture the detector report.</p></li>
+      <li class="card"><h3>Run and check</h3><p>Send one event, match the kagent receipt, then stop the fixture.</p></li>
+    </ol>
+    <div class="pair">
+      <div class="card"><h3>Add a second signal later</h3><p>Have a read-only detector observe a test cert-manager Certificate condition or an ExternalDNS warning. Map that finding before publishing it.</p></div>
+      <div class="card"><h3>Then test another cluster</h3><p>Replay the same proof from the source cluster over its private ingress route. Check denial with an invalid sender identity.</p></div>
+    </div>
+  </section>
+  <section class="slide" id="handoff" aria-labelledby="handoff-title" tabindex="-1">
+    <h2 id="handoff-title">What can we say today?</h2>
+    <div class="pair">
+      <div class="card dark"><h3>Proved in the Proxmox lab</h3><p>A detector-backed event went through the MCP bridge and internal agentgateway to the existing Sentinel investigator. The investigator also completed its read-only investigation.</p></div>
+      <div class="card"><h3>Prove on your target</h3><p>Reproduce the receipt with the approved kagent and gateway versions. Exercise private ingress from a second cluster if needed. Treat continuous delivery as its own rollout.</p></div>
+    </div>
+    <p class="callout"><strong>For the work agent.</strong> Run the delivery checklist and bring back the event ID, A2A task ID, matched fields, and cleanup result.</p>
+    <div class="pair">
+      <a href="https://github.com/davidmarkgardiner/kagent-public/blob/main/work-agent-bundles/sentinel-lgtm-events-airgap/docs/delivery-pilot.md">Run the delivery pilot</a>
+      <a href="https://github.com/davidmarkgardiner/kagent-public/blob/main/work-agent-bundles/sentinel-lgtm-events-airgap/docs/evidence.md">Read the dated lab evidence</a>
+    </div>
+  </section>
+</main>
+<footer class="shell" id="deck-controls" hidden>
+  <div class="controls" aria-label="Presentation controls">
+    <button type="button" id="previous">Previous</button>
+    <nav class="slide-nav" aria-label="Go to slide"></nav>
+    <button type="button" id="next">Next</button>
+  </div>
+  <p id="position" aria-live="polite"></p>
+</footer>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const controls = document.querySelector('#deck-controls');
+  const position = document.querySelector('#position');
+  const nav = document.querySelector('.slide-nav');
+  const previous = document.querySelector('#previous');
+  const next = document.querySelector('#next');
+  let current = 0;
+
+  function indexFromHash() {
+    return Math.max(0, slides.findIndex(slide => '#' + slide.id === location.hash));
+  }
+
+  function show(index, moveFocus) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== current;
+      if (i === current) nav.children[i].setAttribute('aria-current', 'step');
+      else nav.children[i].removeAttribute('aria-current');
+    });
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    position.textContent = 'Slide ' + (current + 1) + ' of ' + slides.length;
+    if (moveFocus) {
+      history.replaceState(null, '', '#' + slides[current].id);
+      slides[current].focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  slides.forEach((slide, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = index + 1;
+    button.setAttribute('aria-label', 'Slide ' + (index + 1) + '. ' + slide.querySelector('h1, h2').textContent);
+    button.addEventListener('click', () => show(index, true));
+    nav.append(button);
+  });
+
+  previous.addEventListener('click', () => show(current - 1, true));
+  next.addEventListener('click', () => show(current + 1, true));
+  window.addEventListener('hashchange', () => show(indexFromHash(), true));
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      show(current + (event.key === 'ArrowRight' ? 1 : -1), true);
+    }
+  });
+
+  show(indexFromHash(), false);
+  controls.hidden = false;
+</script>
+</body>
+</html>

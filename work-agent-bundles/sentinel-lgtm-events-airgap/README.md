@@ -1,6 +1,6 @@
 # Sentinel and LGTM events · air-gap work bundle
 
-**MCP Events with Sentinel:** [Start with the focused guide](docs/mcp-events.md) for the one-image pilot, the A2A handoff, and where Grafana fits.
+**MCP Events with Sentinel.** Open [the HTML presentation](docs/sentinel-event-presentation.html) in a browser. Use [the delivery runbook](docs/delivery-pilot.md) to prove one real app finding reaches kagent.
 
 **Start with [the work-agent front sheet](WORK-AGENT-START.md).** Read [the setup guide](docs/setup.md), [the air-gap import list](docs/airgap.md), and [the verification plan](docs/verify.md). [Open the interactive walkthrough](docs/visual.html) in a browser after downloading the folder.
 
