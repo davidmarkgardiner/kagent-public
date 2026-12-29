@@ -16,6 +16,8 @@ If you are running the bridge locally, use Node 22 or later with the pinned lock
 
 For the Job, use a reachable private `https://<pilot-host>/sentinel` endpoint and its trusted CA. The samples assume an Authorization header and one fixed agent. Use the workplace identity standard at the approved front door. If that standard uses a different sender credential mechanism, adapt the sender and re-run the identity checks. The route must reject missing and incorrect credentials before reaching the agent. Verify this with an inert request.
 
+After a cold start, use the approved sender identity to run `GetTask` against a known absent test ID before enabling the fixture. A kagent JSON-RPC `TASK_NOT_FOUND` confirms the request reached the API. An accepted `SendMessage` still depends on the session worker being ready to receive input.
+
 Render with `--delivery-only` and `--publisher` together. Add `--fixture` when you need the disposable Deployment. Add `--istio` when you need the optional VirtualService and already have an approved private Istio Gateway.
 
 ```bash
